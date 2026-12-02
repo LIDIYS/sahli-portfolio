@@ -188,7 +188,7 @@ blockquote {
   top: 1rem;
 }
 
-/* Atmospheric Film Overlays
+/* Subtle Surface Grain Overlay
    -------------------------------------------------------------------------- */
 .cinema-grain::after {
   content: "";
@@ -199,15 +199,6 @@ blockquote {
   opacity: 0.035;
   background-image: radial-gradient(rgba(249, 250, 251, 0.55) 0.65px, transparent 0.65px);
   background-size: 3px 3px;
-}
-
-.cinema-vignette::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: 55;
-  pointer-events: none;
-  background: radial-gradient(ellipse at center, transparent 58%, rgba(6, 5, 4, 0.46) 100%);
 }
 
 /* Scroll Reveal Initial State */
@@ -682,7 +673,7 @@ blockquote {
   flex-direction: column;
   justify-content: space-between;
   padding: clamp(6.75rem, 13vh, 8.75rem) var(--gutter-x) clamp(2rem, 4.5vh, 3rem);
-  background: var(--bg-canvas-radial);
+  background: var(--bg-meadow-base);
   scroll-margin-top: 72px;
 }
 
