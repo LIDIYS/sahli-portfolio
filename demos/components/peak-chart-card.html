@@ -9,18 +9,18 @@
 tailwind.config = { theme: { extend: { colors: { background: '#ffffff', foreground: '#0b1220', border: '#e5e7eb', input: '#e5e7eb', ring: '#94a3b8', primary: '#0f172a', 'primary-foreground': '#ffffff', muted: '#f1f5f9', 'muted-foreground': '#64748b' } } } }
 </script>
 <style>
-html,body{margin:0;padding:0;background:#fff}
-#panel{position:absolute;inset:clamp(10px,2.6vmin,26px);border-radius:clamp(18px,4.5vmin,34px);border:1px solid rgba(140,170,230,0.1);background-color:#08101a;display:flex;align-items:center;justify-content:center;overflow:hidden;box-shadow:0 20px 25px -5px rgba(0,0,0,0.1),0 8px 10px -6px rgba(0,0,0,0.1)}
-.card{position:relative;flex:none;color:#fff;-webkit-user-select:none;user-select:none}
+html,body{margin:0;padding:0;background:#eef2f7}
+#panel{position:absolute;inset:clamp(10px,2.6vmin,26px);border-radius:clamp(18px,4.5vmin,34px);border:1px solid rgba(15,23,42,0.08);background:radial-gradient(circle at 20% 20%, rgba(249,115,22,0.08), transparent 50%), radial-gradient(circle at 80% 80%, rgba(79,70,229,0.08), transparent 50%), #ffffff;display:flex;align-items:center;justify-content:center;overflow:hidden;box-shadow:0 20px 35px -10px rgba(15,23,42,0.08)}
+.card{position:relative;flex:none;color:#f8fafc;-webkit-user-select:none;user-select:none}
 .card canvas{position:absolute;pointer-events:none}
 .hc-menu{opacity:0;visibility:hidden;transition:opacity .18s ease,transform .22s cubic-bezier(.2,.9,.3,1.2),visibility .22s}
 .hc-menu.open{opacity:1;visibility:visible;transform:none !important}
 .hc-item{display:flex;align-items:center;justify-content:space-between;width:100%;border:0;cursor:pointer;background:transparent;font-family:inherit;line-height:1}
-.hc-pill:focus-visible{outline:2px solid #9fb7e0}
+.hc-pill:focus-visible{outline:2px solid #f97316}
 </style>
 </head>
 <body>
-<main style='position:relative;min-height:100vh;width:100%;background:#fff'>
+<main style='position:relative;min-height:100vh;width:100%;background:#eef2f7'>
   <section id='panel'></section>
 </main>
 <script>
@@ -827,24 +827,24 @@ function render(){
 
   var c1=makeCard({
     width:m.width,
-    accent:'#4f8ef7',
+    accent:'#f97316',
     resolve:function(p){ var s=SERIES[p]||SERIES.Monthly; return {data:s.data,labels:s.labels,value:400}; },
     value:400,
     valueSuffix:'%',
     decimals:0,
-    title:'Conversion rate',
-    caption:'Increase vs last month',
+    title:'Frame throughput',
+    caption:'Increase vs last sprint',
     updatedText:'Data updated 2h ago',
     defaultPeriod:'Monthly'
   });
 
   var c2=makeCard({
     width:m.width,
-    accent:'#2ec99a',
+    accent:'#4f46e5',
     resolve:function(p){ var s=USERS[p]||USERS.Monthly; return {data:s.data,labels:s.labels,value:s.value}; },
     valueSuffix:'k',
     decimals:1,
-    title:'Active users',
+    title:'Active sessions',
     caption:'New peak this period',
     updatedText:'Live',
     period:appState.period,

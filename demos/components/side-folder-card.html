@@ -42,16 +42,16 @@
     }
     .ui-sf-back {
       filter:
-        drop-shadow(0 5.4cqw 6.4cqw rgba(60, 130, 180, 0.28))
-        drop-shadow(0 1.8cqw 2.7cqw rgba(60, 130, 180, 0.16))
-        drop-shadow(0 0.45cqw 0.9cqw rgba(60, 130, 180, 0.1));
+        drop-shadow(0 5.4cqw 6.4cqw rgba(37, 99, 235, 0.24))
+        drop-shadow(0 1.8cqw 2.7cqw rgba(249, 115, 22, 0.16))
+        drop-shadow(0 0.45cqw 0.9cqw rgba(15, 23, 42, 0.12));
     }
 
     /* Documents, in the 1.15 scaled space of the stack */
     .ui-sf-doc {
       transform-box: fill-box;
       transform-origin: center;
-      filter: drop-shadow(0 3px 4px rgba(0, 30, 60, 0.18));
+      filter: drop-shadow(0 3px 4px rgba(13, 16, 15, 0.22));
       transition: transform 0.55s var(--ui-sf-ease);
     }
     .ui-sf-doc--top    { transform: translate(83px, 43px) rotate(3deg); }
@@ -71,10 +71,10 @@
       -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 380 520' preserveAspectRatio='none'%3E%3Cpath d='M40 0H290Q330 0 330 40V318Q330 338 344 348L364 362Q380 372 380 396V480Q380 520 340 520H40Q0 520 0 480V40Q0 0 40 0Z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
       mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 380 520' preserveAspectRatio='none'%3E%3Cpath d='M40 0H290Q330 0 330 40V318Q330 338 344 348L364 362Q380 372 380 396V480Q380 520 340 520H40Q0 520 0 480V40Q0 0 40 0Z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
       background:
-        linear-gradient(180deg, rgba(0, 40, 75, 0) 76%, rgba(0, 40, 75, 0.26) 100%),
-        linear-gradient(160deg, rgba(132, 214, 248, 0.45) 0%, rgba(69, 170, 220, 0.45) 100%);
-      -webkit-backdrop-filter: blur(4.5cqw) saturate(1.1);
-      backdrop-filter: blur(4.5cqw) saturate(1.1);
+        linear-gradient(180deg, rgba(15, 23, 42, 0) 72%, rgba(30, 64, 175, 0.28) 100%),
+        linear-gradient(150deg, rgba(251, 146, 60, 0.56) 0%, rgba(56, 189, 248, 0.52) 100%);
+      -webkit-backdrop-filter: blur(4.5cqw) saturate(1.2);
+      backdrop-filter: blur(4.5cqw) saturate(1.2);
       transform-origin: 0 50%;
       transition: transform 0.6s var(--ui-sf-ease);
     }
@@ -86,9 +86,9 @@
     }
   </style>
 </head>
-<body class='min-h-screen bg-white flex items-center justify-center p-10 font-sans antialiased text-neutral-900'>
-  <article class='w-full max-w-sm text-neutral-900'>
-    <div class='ui-sf' role='img' aria-label='Blue folder on its side, with three documents peeking out behind a frosted front pocket'>
+<body class='min-h-screen bg-[#F1F5F9] flex items-center justify-center p-10 font-sans antialiased text-[#0F172A]' style='background-image: radial-gradient(circle at 20% 20%, rgba(56,189,248,0.16), transparent 55%), radial-gradient(circle at 80% 80%, rgba(251,146,60,0.16), transparent 55%);'>
+  <article class='w-full max-w-sm rounded-3xl border border-slate-200/80 bg-white p-6 text-[#0F172A] shadow-[0_24px_54px_-18px_rgba(15,23,42,0.14)]'>
+    <div class='ui-sf' role='img' aria-label='Royal cobalt and warm amber folder on its side, with three specification sheets peeking out behind a frosted front pocket'>
       <div class='ui-sf-icon' aria-hidden='true'>
         <!-- Back of the folder -->
         <svg class='ui-sf-layer ui-sf-back' viewBox='0 0 440 520'>
@@ -97,12 +97,12 @@
               <feGaussianBlur in='SourceAlpha' stdDeviation='4' result='blur'></feGaussianBlur>
               <feOffset in='blur' dy='3' result='offset'></feOffset>
               <feComposite in='blur' in2='offset' operator='arithmetic' k2='1' k3='-1' result='diff'></feComposite>
-              <feFlood flood-color='#fff' flood-opacity='0.65'></feFlood>
+              <feFlood flood-color='#93C5FD' flood-opacity='0.7'></feFlood>
               <feComposite in2='diff' operator='in' result='light'></feComposite>
               <feComposite in='light' in2='SourceAlpha' operator='in'></feComposite>
             </filter>
           </defs>
-          <rect x='0' y='18' width='440' height='486' rx='36' fill='#5bb7ea'></rect>
+          <rect x='0' y='18' width='440' height='486' rx='36' fill='#2563EB'></rect>
           <rect x='0' y='18' width='440' height='486' rx='36' fill='#000' filter='url(#sf-hl)'></rect>
         </svg>
 
@@ -110,18 +110,18 @@
         <svg class='ui-sf-layer' viewBox='0 0 440 520'>
           <defs>
             <linearGradient id='sf-paper' x1='0' y1='0' x2='0' y2='1'>
-              <stop offset='0%' stop-color='#fff'></stop>
-              <stop offset='100%' stop-color='#eaf2f8'></stop>
+              <stop offset='0%' stop-color='#FFFFFF'></stop>
+              <stop offset='100%' stop-color='#F1F5F9'></stop>
             </linearGradient>
             <symbol id='sf-doc' overflow='visible'>
-              <rect x='0.6' y='0.6' width='278.8' height='348.8' rx='19.4' fill='url(#sf-paper)' stroke='rgba(0,0,0,0.12)' stroke-width='1.2'></rect>
-              <rect x='30' y='87' width='78' height='9' rx='4.5' fill='rgba(0,0,0,0.12)'></rect>
-              <rect x='30' y='115' width='180' height='9' rx='4.5' fill='rgba(0,0,0,0.12)'></rect>
-              <rect x='30' y='143' width='140' height='9' rx='4.5' fill='rgba(0,0,0,0.12)'></rect>
-              <rect x='30' y='171' width='175' height='9' rx='4.5' fill='rgba(0,0,0,0.12)'></rect>
-              <rect x='30' y='199' width='126' height='9' rx='4.5' fill='rgba(0,0,0,0.12)'></rect>
-              <rect x='30' y='227' width='168' height='9' rx='4.5' fill='rgba(0,0,0,0.12)'></rect>
-              <rect x='30' y='255' width='110' height='9' rx='4.5' fill='rgba(0,0,0,0.12)'></rect>
+              <rect x='0.6' y='0.6' width='278.8' height='348.8' rx='19.4' fill='url(#sf-paper)' stroke='rgba(15,23,42,0.12)' stroke-width='1.2'></rect>
+              <rect x='30' y='87' width='78' height='9' rx='4.5' fill='#F97316' fill-opacity='0.75'></rect>
+              <rect x='30' y='115' width='180' height='9' rx='4.5' fill='rgba(15,23,42,0.14)'></rect>
+              <rect x='30' y='143' width='140' height='9' rx='4.5' fill='rgba(15,23,42,0.14)'></rect>
+              <rect x='30' y='171' width='175' height='9' rx='4.5' fill='rgba(15,23,42,0.14)'></rect>
+              <rect x='30' y='199' width='126' height='9' rx='4.5' fill='rgba(15,23,42,0.14)'></rect>
+              <rect x='30' y='227' width='168' height='9' rx='4.5' fill='rgba(15,23,42,0.14)'></rect>
+              <rect x='30' y='255' width='110' height='9' rx='4.5' fill='rgba(15,23,42,0.14)'></rect>
             </symbol>
           </defs>
           <g transform='scale(1.15)'>
@@ -134,13 +134,13 @@
         <!-- Frosted front pocket -->
         <div class='ui-sf-front'>
           <svg viewBox='0 0 380 520'>
-            <path d='M40 0H290Q330 0 330 40V318Q330 338 344 348L364 362Q380 372 380 396V480Q380 520 340 520H40Q0 520 0 480V40Q0 0 40 0Z' fill='none' stroke='rgba(255,255,255,0.3)' stroke-width='4'></path>
+            <path d='M40 0H290Q330 0 330 40V318Q330 338 344 348L364 362Q380 372 380 396V480Q380 520 340 520H40Q0 520 0 480V40Q0 0 40 0Z' fill='none' stroke='rgba(255,255,255,0.68)' stroke-width='4'></path>
           </svg>
         </div>
       </div>
     </div>
-    <h3 class='mt-4 text-lg font-semibold'>Card title</h3>
-    <p class='mt-1 text-sm text-neutral-600'>Short description of the feature.</p>
+    <h3 class='mt-4 text-lg font-semibold text-[#0F172A]'>Design System Specs</h3>
+    <p class='mt-1 text-sm text-[#475569]'>Hover to fan out layered interface specs behind the frosted glass pocket.</p>
   </article>
 </body>
 </html>

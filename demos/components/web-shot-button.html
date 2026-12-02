@@ -10,10 +10,10 @@
       theme: {
         extend: {
           colors: {
-            background: '#ffffff',
-            foreground: '#09090b',
-            ring: '#18181b',
-            'ring-offset-background': '#ffffff'
+            background: '#F8FAFC',
+            foreground: '#1D4ED8',
+            ring: '#2563EB',
+            'ring-offset-background': '#F8FAFC'
           }
         }
       }
@@ -21,24 +21,25 @@
   </script>
   <script src='https://unpkg.com/lucide@latest/dist/umd/lucide.min.js'></script>
 </head>
-<body class='bg-neutral-50 dark:bg-neutral-950 text-neutral-900 dark:text-neutral-100 flex min-h-screen items-center justify-center m-0 antialiased selection:bg-neutral-200'>
-  <div class='flex min-h-[420px] w-full items-center justify-center p-10'>
-    <span id='web-shot-wrap' class='relative isolate inline-flex text-foreground'>
+<body class='bg-[#F8FAFC] text-[#0F172A] flex min-h-screen items-center justify-center m-0 overflow-hidden antialiased selection:bg-[#2563EB] selection:text-white' style='background-image: radial-gradient(circle at 24% 28%, rgba(56, 189, 248, 0.16), transparent 52%), radial-gradient(circle at 78% 72%, rgba(167, 139, 250, 0.16), transparent 52%);'>
+  <div class='flex min-h-[420px] w-full flex-col items-center justify-center gap-6 p-10'>
+    <span id='web-shot-wrap' class='relative isolate inline-flex text-[#2563EB]'>
       <canvas id='web-shot-canvas' aria-hidden='true' class='pointer-events-none absolute -z-10'></canvas>
       <button
         id='web-shot-btn'
         type='button'
-        class='relative inline-flex select-none items-center justify-center gap-2 whitespace-nowrap rounded-full font-semibold tracking-[-0.01em] disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-[1.1em] [&_svg]:shrink-0 bg-white/[0.07] text-white backdrop-blur-md backdrop-saturate-150 ring-1 ring-inset ring-white/70 dark:bg-white/[0.05] dark:ring-white/20 shadow-[inset_0_1px_0_rgb(255_255_255/0.95),inset_0_-1px_0_rgb(255_255_255/0.3),inset_0_-12px_18px_-10px_rgb(0_0_0/0.14),inset_0_10px_16px_-8px_rgb(255_255_255/0.55),0_12px_28px_-12px_rgb(0_0_0/0.3),0_1px_3px_rgb(0_0_0/0.1)] dark:shadow-[inset_0_1px_0_rgb(255_255_255/0.35),inset_0_-12px_18px_-10px_rgb(0_0_0/0.5),inset_0_10px_16px_-8px_rgb(255_255_255/0.08),0_12px_28px_-12px_rgb(0_0_0/0.7)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background h-14 px-8 text-[16px] transition-transform duration-150 active:scale-[0.96]'
-        style='background-color: color-mix(in oklab, #E0242F 92%, transparent); color: #ffffff;'
+        class='relative inline-flex select-none items-center justify-center gap-2 whitespace-nowrap rounded-full font-semibold tracking-[-0.01em] disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-[1.1em] [&_svg]:shrink-0 backdrop-blur-md backdrop-saturate-150 ring-1 ring-inset ring-white/55 shadow-[inset_0_1px_0_rgb(255_255_255/0.8),inset_0_-1px_0_rgb(0_0_0/0.18),inset_0_-10px_16px_-10px_rgb(0_0_0/0.2),0_16px_34px_-10px_rgb(37_99_235/0.52),0_2px_6px_rgb(15_23_42/0.12)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background h-14 px-8 text-[16px] transition-transform duration-150 active:scale-[0.96]'
+        style='background-color: color-mix(in oklab, #2563EB 95%, transparent); color: #FFFFFF;'
       >
-        <span aria-hidden='true' class='pointer-events-none absolute inset-x-[7%] top-[2px] h-[48%] rounded-full bg-gradient-to-b from-white/75 to-white/0 dark:from-white/20'></span>
-        <span aria-hidden='true' class='pointer-events-none absolute inset-x-[20%] bottom-[2px] h-[34%] rounded-full bg-gradient-to-t from-white/45 to-white/0 blur-[2px] dark:from-white/10'></span>
-        <span class='relative inline-flex items-center gap-2 [text-shadow:0_1px_1px_rgb(0_0_0/0.3)]'>
+        <span aria-hidden='true' class='pointer-events-none absolute inset-x-[7%] top-[2px] h-[46%] rounded-full bg-gradient-to-b from-white/55 to-white/0'></span>
+        <span aria-hidden='true' class='pointer-events-none absolute inset-x-[20%] bottom-[2px] h-[34%] rounded-full bg-gradient-to-t from-white/30 to-white/0 blur-[2px]'></span>
+        <span class='relative inline-flex items-center gap-2 font-semibold [text-shadow:0_1px_1px_rgb(0_0_0/0.2)]'>
           Explore components
           <i data-lucide='arrow-right' stroke-width='2.5' class='w-4 h-4'></i>
         </span>
       </button>
     </span>
+    <p class='text-xs tracking-[0.14em] uppercase text-[#64748B] select-none'>Move pointer near the button</p>
   </div>
 
   <script>
@@ -65,7 +66,7 @@
       let w = 0;
       let h = 0;
       let dpr = 1;
-      let ink = '#000000';
+      let ink = '#2563EB';
       let active = false;
       let ext = 0;
       let raf = 0;

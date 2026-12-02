@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang='en' class='dark'>
+<html lang='en'>
 <head>
   <meta charset='UTF-8'>
   <meta name='viewport' content='width=device-width, initial-scale=1.0'>
@@ -11,8 +11,8 @@
       theme: {
         extend: {
           colors: {
-            background: '#090a0f',
-            foreground: '#f3f4f6',
+            background: '#faf7f2',
+            foreground: '#18181b',
           }
         }
       }
@@ -24,9 +24,9 @@
   <link href='https://fonts.googleapis.com/css2?family=Geist:wght@100..900&display=swap' rel='stylesheet'>
   <style>
     :root {
-      --bjork-bg: #0b0d13;
-      --bjork-text: #f0f2f5;
-      --bjork-accent: #3b82f6;
+      --bjork-bg: #faf7f2;
+      --bjork-text: #18181b;
+      --bjork-accent: #ff4d2d;
       --font-geist: 'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     }
     body {
@@ -46,13 +46,13 @@
     }
   </style>
 </head>
-<body class='dark min-h-screen w-full flex items-center justify-center p-8 bg-[#0b0d13] text-[#f0f2f5] select-none'>
-  <div data-component-demo class='flex min-h-screen w-full items-center justify-center bg-[var(--bjork-bg)] p-8 text-[var(--bjork-text)]'>
+<body class='min-h-screen w-full flex items-center justify-center p-8 bg-[#faf7f2] text-[#18181b] select-none'>
+  <div data-component-demo class='flex min-h-screen w-full items-center justify-center bg-[var(--bjork-bg)] p-8 text-[var(--bjork-text)]' style='background-image: radial-gradient(circle at 22% 24%, rgba(255,77,45,0.11), transparent 55%), radial-gradient(circle at 80% 78%, rgba(245,158,11,0.12), transparent 55%);'>
     <div class='w-full max-w-[850px] flex justify-center'>
       <div class='flex w-[min(880px,calc(100vw-72px))] max-w-full flex-col items-center gap-8'>
         <div id='weight-wave-root' class='relative w-full select-none' style='height: 156px; touch-action: pan-y;'>
           <span class='sr-only'>Feel the weight</span>
-          <div id='weight-wave-line' aria-hidden='true' class='absolute inset-0 flex items-center justify-center' style='font-family: var(--font-geist); font-size: 132px; letter-spacing: -0.035em; line-height: 1; white-space: pre; color: #f0f2f5; font-kerning: none;'>
+          <div id='weight-wave-line' aria-hidden='true' class='absolute inset-0 flex items-center justify-center' style='font-family: var(--font-geist); font-size: 132px; letter-spacing: -0.035em; line-height: 1; white-space: pre; color: #18181b; font-kerning: none;'>
           </div>
           <div aria-hidden='true' class='pointer-events-none invisible absolute left-0 top-0 h-0 overflow-hidden'>
             <div id='min-row' class='inline-flex' style='font-family: var(--font-geist); font-size: 100px; letter-spacing: -0.035em; line-height: 1; white-space: pre; font-kerning: none;'></div>
@@ -75,8 +75,8 @@
       const slant = 0;
       const fontSize = 132;
       const tracking = -0.035;
-      const ink = '#f0f2f5';
-      const accent = '#60a5fa';
+      const ink = '#18181b';
+      const accent = '#ff4d2d';
       const EDGE = 3;
       const ADVANCE_ABSORB = 0.42;
 

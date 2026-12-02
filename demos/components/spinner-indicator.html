@@ -10,70 +10,114 @@
       theme: {
         extend: {
           colors: {
-            background: '#ffffff',
-            foreground: '#0f172a',
-            'primary-500': '#3b82f6',
-            'danger-500': '#ef4444'
+            background: '#F1F5F9',
+            foreground: '#0F172A',
+            'primary-500': '#2563EB',
+            'success-500': '#10B981',
+            'warn-500': '#F59E0B',
+            'danger-500': '#EF4444'
           }
         }
       }
     };
   </script>
 </head>
-<body class='min-h-screen bg-slate-50 flex items-center justify-center p-6 text-slate-800'>
-  <div class='flex items-center gap-6 p-8 bg-white rounded-xl shadow-sm border border-slate-100 flex-wrap justify-center'>
+<body class='min-h-screen bg-[#F1F5F9] flex items-center justify-center p-6 text-[#0F172A] m-0' style='background-image: radial-gradient(circle at 20% 25%, rgba(56,189,248,0.14), transparent 50%), radial-gradient(circle at 80% 75%, rgba(251,146,60,0.12), transparent 50%);'>
+  <div class='flex items-end gap-7 p-8 bg-white rounded-2xl shadow-[0_20px_50px_-20px_rgba(15,23,42,0.16)] border border-slate-200/80 flex-wrap justify-center'>
     <!-- size: sm (h-4 w-4) -->
-    <div role='status' class='flex items-center justify-center'>
-      <svg aria-hidden='true' class='h-4 w-4 animate-spin text-slate-700' xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24'>
-        <circle class='opacity-25' cx='12' cy='12' r='10' stroke='currentColor' stroke-width='4'></circle>
-        <path class='opacity-75' fill='currentColor' d='M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z'></path>
-      </svg>
+    <div role='status' class='flex flex-col items-center justify-center gap-3'>
+      <div class='h-10 flex items-center justify-center'>
+        <svg aria-hidden='true' class='h-4 w-4 animate-spin text-slate-600' xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24'>
+          <circle class='opacity-25' cx='12' cy='12' r='10' stroke='currentColor' stroke-width='4'></circle>
+          <path class='opacity-80' fill='currentColor' d='M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z'></path>
+        </svg>
+      </div>
+      <span class='text-[10px] font-mono uppercase tracking-[0.14em] text-slate-400'>SM</span>
       <span class='sr-only'>Loading…</span>
     </div>
 
     <!-- size: md (h-6 w-6) -->
-    <div role='status' class='flex items-center justify-center'>
-      <svg aria-hidden='true' class='h-6 w-6 animate-spin text-slate-700' xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24'>
-        <circle class='opacity-25' cx='12' cy='12' r='10' stroke='currentColor' stroke-width='4'></circle>
-        <path class='opacity-75' fill='currentColor' d='M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z'></path>
-      </svg>
+    <div role='status' class='flex flex-col items-center justify-center gap-3'>
+      <div class='h-10 flex items-center justify-center'>
+        <svg aria-hidden='true' class='h-6 w-6 animate-spin text-slate-600' xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24'>
+          <circle class='opacity-25' cx='12' cy='12' r='10' stroke='currentColor' stroke-width='4'></circle>
+          <path class='opacity-80' fill='currentColor' d='M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z'></path>
+        </svg>
+      </div>
+      <span class='text-[10px] font-mono uppercase tracking-[0.14em] text-slate-400'>MD</span>
       <span class='sr-only'>Loading…</span>
     </div>
 
     <!-- size: lg (h-8 w-8) -->
-    <div role='status' class='flex items-center justify-center'>
-      <svg aria-hidden='true' class='h-8 w-8 animate-spin text-slate-700' xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24'>
-        <circle class='opacity-25' cx='12' cy='12' r='10' stroke='currentColor' stroke-width='4'></circle>
-        <path class='opacity-75' fill='currentColor' d='M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z'></path>
-      </svg>
+    <div role='status' class='flex flex-col items-center justify-center gap-3'>
+      <div class='h-10 flex items-center justify-center'>
+        <svg aria-hidden='true' class='h-8 w-8 animate-spin text-slate-700' xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24'>
+          <circle class='opacity-25' cx='12' cy='12' r='10' stroke='currentColor' stroke-width='4'></circle>
+          <path class='opacity-80' fill='currentColor' d='M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z'></path>
+        </svg>
+      </div>
+      <span class='text-[10px] font-mono uppercase tracking-[0.14em] text-slate-400'>LG</span>
       <span class='sr-only'>Loading…</span>
     </div>
 
     <!-- size: xl (h-10 w-10) -->
-    <div role='status' class='flex items-center justify-center'>
-      <svg aria-hidden='true' class='h-10 w-10 animate-spin text-slate-700' xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24'>
-        <circle class='opacity-25' cx='12' cy='12' r='10' stroke='currentColor' stroke-width='4'></circle>
-        <path class='opacity-75' fill='currentColor' d='M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z'></path>
-      </svg>
+    <div role='status' class='flex flex-col items-center justify-center gap-3'>
+      <div class='h-10 flex items-center justify-center'>
+        <svg aria-hidden='true' class='h-10 w-10 animate-spin text-slate-800' xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24'>
+          <circle class='opacity-25' cx='12' cy='12' r='10' stroke='currentColor' stroke-width='4'></circle>
+          <path class='opacity-80' fill='currentColor' d='M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z'></path>
+        </svg>
+      </div>
+      <span class='text-[10px] font-mono uppercase tracking-[0.14em] text-slate-400'>XL</span>
       <span class='sr-only'>Loading…</span>
     </div>
 
-    <!-- The spinner takes the text color: text-primary-500, size: lg -->
-    <div role='status' class='flex items-center justify-center text-primary-500'>
-      <svg aria-hidden='true' class='h-8 w-8 animate-spin' xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24'>
-        <circle class='opacity-25' cx='12' cy='12' r='10' stroke='currentColor' stroke-width='4'></circle>
-        <path class='opacity-75' fill='currentColor' d='M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z'></path>
-      </svg>
+    <!-- Primary Cobalt -->
+    <div role='status' class='flex flex-col items-center justify-center gap-3 text-primary-500'>
+      <div class='h-10 flex items-center justify-center'>
+        <svg aria-hidden='true' class='h-8 w-8 animate-spin' xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24'>
+          <circle class='opacity-25' cx='12' cy='12' r='10' stroke='currentColor' stroke-width='4'></circle>
+          <path class='opacity-90' fill='currentColor' d='M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z'></path>
+        </svg>
+      </div>
+      <span class='text-[10px] font-mono uppercase tracking-[0.14em] text-[#2563EB]'>Info</span>
       <span class='sr-only'>Loading…</span>
     </div>
 
-    <!-- label is 'Loading orders', text-danger-500, size: lg -->
-    <div role='status' class='flex items-center justify-center text-danger-500'>
-      <svg aria-hidden='true' class='h-8 w-8 animate-spin' xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24'>
-        <circle class='opacity-25' cx='12' cy='12' r='10' stroke='currentColor' stroke-width='4'></circle>
-        <path class='opacity-75' fill='currentColor' d='M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z'></path>
-      </svg>
-      <span class='sr-only'>Loading orders</span>
+    <!-- Success Emerald -->
+    <div role='status' class='flex flex-col items-center justify-center gap-3 text-success-500'>
+      <div class='h-10 flex items-center justify-center'>
+        <svg aria-hidden='true' class='h-8 w-8 animate-spin' xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24'>
+          <circle class='opacity-25' cx='12' cy='12' r='10' stroke='currentColor' stroke-width='4'></circle>
+          <path class='opacity-90' fill='currentColor' d='M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z'></path>
+        </svg>
+      </div>
+      <span class='text-[10px] font-mono uppercase tracking-[0.14em] text-[#10B981]'>Sync</span>
+      <span class='sr-only'>Syncing telemetry</span>
+    </div>
+
+    <!-- Warning Amber -->
+    <div role='status' class='flex flex-col items-center justify-center gap-3 text-warn-500'>
+      <div class='h-10 flex items-center justify-center'>
+        <svg aria-hidden='true' class='h-8 w-8 animate-spin' xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24'>
+          <circle class='opacity-25' cx='12' cy='12' r='10' stroke='currentColor' stroke-width='4'></circle>
+          <path class='opacity-90' fill='currentColor' d='M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z'></path>
+        </svg>
+      </div>
+      <span class='text-[10px] font-mono uppercase tracking-[0.14em] text-[#D97706]'>Warn</span>
+      <span class='sr-only'>Pending check</span>
+    </div>
+
+    <!-- Danger Coral -->
+    <div role='status' class='flex flex-col items-center justify-center gap-3 text-danger-500'>
+      <div class='h-10 flex items-center justify-center'>
+        <svg aria-hidden='true' class='h-8 w-8 animate-spin' xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24'>
+          <circle class='opacity-25' cx='12' cy='12' r='10' stroke='currentColor' stroke-width='4'></circle>
+          <path class='opacity-90' fill='currentColor' d='M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z'></path>
+        </svg>
+      </div>
+      <span class='text-[10px] font-mono uppercase tracking-[0.14em] text-[#EF4444]'>Alert</span>
+      <span class='sr-only'>Loading alert state</span>
     </div>
   </div>
 </body>

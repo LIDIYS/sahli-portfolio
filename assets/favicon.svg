@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32" role="img" aria-label="Sahli monogram">
-  <rect width="32" height="32" rx="6" fill="#11180C" />
-  <rect x="1.5" y="1.5" width="29" height="29" rx="4.5" fill="none" stroke="#EADB00" stroke-opacity="0.45" stroke-width="1" />
-  <text x="14" y="21.5" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="16" font-weight="800" fill="#F9FAFB">S</text>
-  <circle cx="22.5" cy="20.5" r="2" fill="#EADB00" />
+  <rect width="32" height="32" rx="6" fill="#2C99D6" />
+  <rect x="1.5" y="1.5" width="29" height="29" rx="4.5" fill="none" stroke="#F8FAFC" stroke-opacity="0.45" stroke-width="1" />
+  <text x="14" y="21.5" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="16" font-weight="800" fill="#F8FAFC">S</text>
+  <circle cx="22.5" cy="20.5" r="2.2" fill="#EB2F33" />
 </svg>

@@ -29,8 +29,8 @@
 </style>
 </head>
 <body>
-<div class='relative grid min-h-screen w-full place-items-center overflow-hidden p-6' style='background:#efe4d4'>
-  <div aria-hidden='true' class='absolute -inset-[12%]' style='filter:blur(40px) saturate(1.1);background:radial-gradient(30% 24% at 60% 12%, rgba(30,138,156,.85), rgba(30,138,156,0) 70%),radial-gradient(22% 20% at 42% 20%, rgba(232,36,148,.9), rgba(232,36,148,0) 70%),radial-gradient(30% 34% at 14% 52%, rgba(200,196,52,.95), rgba(200,196,52,0) 72%),radial-gradient(30% 34% at 88% 50%, rgba(206,198,60,.9), rgba(206,198,60,0) 72%),radial-gradient(48% 30% at 50% 50%, rgba(196,190,64,.9), rgba(196,190,64,0) 72%),radial-gradient(26% 18% at 46% 90%, rgba(236,56,150,.85), rgba(236,56,150,0) 72%),radial-gradient(24% 20% at 16% 92%, rgba(238,132,64,.6), rgba(238,132,64,0) 72%),radial-gradient(24% 20% at 84% 90%, rgba(48,150,166,.55), rgba(48,150,166,0) 72%)'></div>
+<div class='relative grid min-h-screen w-full place-items-center overflow-hidden p-6' style='background:#0f1420'>
+  <div aria-hidden='true' class='absolute -inset-[12%]' style='filter:blur(44px) saturate(1.25);background:radial-gradient(32% 28% at 18% 18%, rgba(56,189,248,.48), rgba(56,189,248,0) 70%),radial-gradient(30% 26% at 54% 16%, rgba(167,139,250,.45), rgba(167,139,250,0) 70%),radial-gradient(32% 32% at 86% 26%, rgba(251,113,133,.44), rgba(251,113,133,0) 72%),radial-gradient(32% 34% at 16% 78%, rgba(52,211,153,.42), rgba(52,211,153,0) 72%),radial-gradient(34% 30% at 52% 82%, rgba(251,191,36,.38), rgba(251,191,36,0) 72%),radial-gradient(30% 28% at 86% 80%, rgba(163,230,53,.36), rgba(163,230,53,0) 72%)'></div>
   <div class='relative w-full max-w-[680px]'>
     <div class='lsdt-grid' role='list'>
       <div id='lsdt-inner' style='display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:calc(100cqw * 0.00639)'></div>
@@ -43,7 +43,7 @@
   var TRACK_W=TRACK_X1-TRACK_X0,STEP_BASE=168.2,STEP_MAX=12;
   var RISE_SHAPE=[[0,0.108,1/6],[0.108,0.385,2/6],[0.385,0.752,3/6],[0.752,1,4/6]];
   var COUNT_MS=1500,DRAW_MS=1400,POP_IN_MS=210,POP_OUT_MS=150;
-  var DOT_COLOR='#ffffff',TILE_COLOR='#000000',STAGGER=90;
+  var DOT_COLOR='#38bdf8',TILE_COLOR='#131826',STAGGER=90;
 
   var GLYPHS={
     '0':['.XXX.','X...X','X...X','X...X','X...X','X...X','.XXX.'],
@@ -306,12 +306,12 @@
   }
 
   var TILES=[
-    {title:'Louis Studios',subtitle:'in flow',value:15,icon:'sparkles',unit:'hrs',visual:{type:'slider',value:0.71,mode:'glow',labels:['scattered','focused']}},
-    {title:'Rest',subtitle:'slept deep',value:'7:20',icon:'moon',unitIcon:'clock',visual:{type:'steps',from:0.12,to:0.82,data:[0.3,0.3,0.3,0.3,0.6,0.6,0.6,1,1,1,1,1,0.7,0.7,0.3,0.7,0.7,0.7,1,1,1,1,1,0.6,0.6,0.6,0.6,0.6,0.95,0.95,0.95,0.95,0.95,0.95,0.7,0.7,0.7,0.3,0.5,0.5,0.5,0.25],labels:['10 PM','10 AM']}},
-    {title:'Tension',subtitle:'easy going',value:18,icon:'activity',unit:'%',visual:{type:'dots',data:[0.1,0.25,0.4,0.2,0.6,1,0.3,0.15,0.25],labels:['06 AM','06 PM']}},
-    {title:'Pulse',subtitle:'at ease',value:58,icon:'heart',unit:'bpm',jitter:1,visual:{type:'slider',value:0.32,mode:'fill',labels:['calm','racing']}},
-    {title:'Movement',subtitle:'on the move',value:46,icon:'zap',unit:'min',visual:{type:'blocks',data:[[0.18,0.23],[0.43,0.5],[0.55,0.6],[0.7,0.72]],labels:['06 AM','06 PM']}},
-    {title:'Charge',subtitle:'nearly full',value:92,icon:'battery',unit:'%',jitter:1,visual:{type:'rise',value:0.6,labels:['06 AM','06 PM']}}
+    {title:'XR Sprint',subtitle:'in flow',value:15,icon:'sparkles',unit:'hrs',color:'#38bdf8',visual:{type:'slider',value:0.71,mode:'glow',labels:['scattered','focused']}},
+    {title:'Rest',subtitle:'slept deep',value:'7:20',icon:'moon',unitIcon:'clock',color:'#a78bfa',visual:{type:'steps',from:0.12,to:0.82,data:[0.3,0.3,0.3,0.3,0.6,0.6,0.6,1,1,1,1,1,0.7,0.7,0.3,0.7,0.7,0.7,1,1,1,1,1,0.6,0.6,0.6,0.6,0.6,0.95,0.95,0.95,0.95,0.95,0.95,0.7,0.7,0.7,0.3,0.5,0.5,0.5,0.25],labels:['10 PM','10 AM']}},
+    {title:'Tension',subtitle:'easy going',value:18,icon:'activity',unit:'%',color:'#fb7185',visual:{type:'dots',data:[0.1,0.25,0.4,0.2,0.6,1,0.3,0.15,0.25],labels:['06 AM','06 PM']}},
+    {title:'Pulse',subtitle:'at ease',value:58,icon:'heart',unit:'bpm',jitter:1,color:'#34d399',visual:{type:'slider',value:0.32,mode:'fill',labels:['calm','racing']}},
+    {title:'Movement',subtitle:'on the move',value:46,icon:'zap',unit:'min',color:'#fbbf24',visual:{type:'blocks',data:[[0.18,0.23],[0.43,0.5],[0.55,0.6],[0.7,0.72]],labels:['06 AM','06 PM']}},
+    {title:'Charge',subtitle:'nearly full',value:92,icon:'battery',unit:'%',jitter:1,color:'#a3e635',visual:{type:'rise',value:0.6,labels:['06 AM','06 PM']}}
   ];
 
   var reducedPref = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -332,7 +332,7 @@
     var tile=mkEl('div','lsdt-tile');
     tile.setAttribute('role','group');
     tile.setAttribute('aria-label',d.title+(d.subtitle?', '+d.subtitle:'')+': '+parsed.text+(d.unit?' '+d.unit:''));
-    tile.style.setProperty('--dt-ink',DOT_COLOR);
+    tile.style.setProperty('--dt-ink',d.color||DOT_COLOR);
     tile.style.setProperty('--dt-tile',TILE_COLOR);
 
     var glass=mkEl('div','lsdt-glass');

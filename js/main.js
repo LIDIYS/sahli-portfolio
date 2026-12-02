@@ -20,7 +20,7 @@
       const delay = parseFloat(el.dataset.delay ?? '0');
       el.style.transitionDelay = `${delay}s`;
       if (!prefersReducedMotion) {
-        el.style.transform = `translate3d(0, ${y}px, 0)`;
+        el.style.setProperty('--reveal-y', `${y}px`);
       }
     });
 
@@ -208,7 +208,7 @@
       }
       const span = document.createElement('span');
       span.textContent = ch;
-      span.style.opacity = prefersReducedMotion ? '1' : '0.24';
+      span.style.opacity = prefersReducedMotion ? '1' : '0.58';
       frag.appendChild(span);
       chars.push(span);
     }
@@ -228,7 +228,7 @@
       const revealedCount = Math.floor(chars.length * progress);
 
       chars.forEach((c, idx) => {
-        c.style.opacity = idx <= revealedCount ? '1' : '0.24';
+        c.style.opacity = idx <= revealedCount ? '1' : '0.58';
       });
     };
 

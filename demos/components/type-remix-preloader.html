@@ -63,23 +63,23 @@ const LABELS: RemixLabelMap = {
 }
 
 const THEMES: RemixThemeMap = {
-  sticker: { bg: "#161514", ink: "#f4f0e6", accent: "#e5432f", pop: [] },
+  sticker: { bg: "#18181B", ink: "#FAF7F2", accent: "#FF5722", pop: [] },
   felt: {
-    bg: "#15135c",
-    ink: "#ffffff",
-    accent: "#ff4f5e",
-    pop: ["#2f6bff", "#ff8a1e", "#ff4fa8", "#2f6bff", "#ffcf2e", "#ff8a1e", "#8e4dff", "#ff4fa8", "#ffcf2e"],
+    bg: "#0F3D3E",
+    ink: "#FFFFFF",
+    accent: "#FF5C5C",
+    pop: ["#38BDF8", "#FBBF24", "#FB7185", "#34D399", "#F97316", "#A78BFA", "#38BDF8", "#FB7185", "#FBBF24"],
   },
   bubble: {
-    bg: "#19191b",
-    ink: "#ffffff",
-    accent: "#ff7fdc",
-    pop: ["#ff7fdc", "#3d4dff", "#ff7fdc", "#ffd43b", "#3d4dff", "#ffd43b", "#b98bff", "#ff7fdc", "#3d4dff"],
+    bg: "#111827",
+    ink: "#FFFFFF",
+    accent: "#FF5A79",
+    pop: ["#38BDF8", "#FF5A79", "#FBBF24", "#34D399", "#A78BFA", "#38BDF8", "#FF5A79", "#FBBF24", "#34D399"],
   },
-  script: { bg: "#3c80ee", ink: "#141414", accent: "#f3f3f1", pop: [] },
-  stretch: { bg: "#7b4bd6", ink: "#111014", accent: "#ffffff", pop: [] },
-  vector: { bg: "#2d2b7d", ink: "#d8f03c", accent: "#ffffff", pop: [] },
-  cutout: { bg: "#0d0d0d", ink: "#0d0d0d", accent: "#f5f3ee", pop: [] },
+  script: { bg: "#2563EB", ink: "#0F172A", accent: "#F8FAFC", pop: [] },
+  stretch: { bg: "#E11D48", ink: "#0F172A", accent: "#FFFFFF", pop: [] },
+  vector: { bg: "#065F46", ink: "#D9F99D", accent: "#FFFFFF", pop: [] },
+  cutout: { bg: "#111318", ink: "#111318", accent: "#FAF6EE", pop: [] },
 }
 
 const FONT_HREF =
@@ -209,7 +209,7 @@ export function rtpZoom(w: number, h: number, gap: number) {
 const RTP_CSS = `
 .rtp-root { position: relative; width: 100%; overflow: hidden; isolation: isolate; }
 .rtp-gate {
-  position: absolute; inset: 0; z-index: 2; overflow: hidden; background: #0b0b0b; color: #fff;
+  position: absolute; inset: 0; z-index: 2; overflow: hidden; background: #0D100F; color: #F7F8F7;
   -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; user-select: none; -webkit-user-select: none;
   transition: background-color 700ms ease; touch-action: manipulation;
 }
@@ -297,9 +297,9 @@ const RTP_CSS = `
 
 /* ---- bubble ---- */
 .rtp-t-bubble { background:
-  radial-gradient(60cqw 50cqh at 18% 12%, rgba(255,255,255,.07), transparent 60%),
-  radial-gradient(50cqw 60cqh at 85% 90%, rgba(255,255,255,.05), transparent 60%),
-  linear-gradient(160deg, #222226, var(--bg) 55%, #101012); }
+  radial-gradient(60cqw 50cqh at 18% 12%, rgba(56,189,248,.14), transparent 60%),
+  radial-gradient(50cqw 60cqh at 85% 90%, rgba(255,90,121,.14), transparent 60%),
+  linear-gradient(160deg, #1E293B, var(--bg) 55%, #090D16); }
 .rtp-pill {
   position: absolute; font-family: var(--rtp-heavy); font-size: clamp(8px, 1.05cqw, 12px); letter-spacing: .12em; text-transform: uppercase;
   color: var(--ac); border: 1.5px solid var(--ac); border-radius: 99px; padding: .45em 1.1em .4em; background: rgba(0,0,0,.35); line-height: 1;
@@ -333,7 +333,7 @@ const RTP_CSS = `
 .rtp-drip { width: .2em; }
 
 /* ---- script ---- */
-.rtp-t-script { background: radial-gradient(90cqw 70cqh at 50% 40%, #5a97f6, var(--bg) 70%); }
+.rtp-t-script { background: radial-gradient(90cqw 70cqh at 50% 40%, #38BDF8, var(--bg) 70%); }
 .rtp-t-script .rtp-word {
   font-family: var(--rtp-script); font-size: min(calc(128cqw / var(--n1)), 30cqh); line-height: 1.1;
   letter-spacing: -.01em; color: var(--ink); translate: 0 -3cqh;
@@ -369,8 +369,8 @@ const RTP_CSS = `
 @keyframes rtp-grow { from { transform: scaleY(0); } }
 .rtp-st { display: inline-block; transform-origin: 50% 100%; scale: 1 var(--sy); rotate: var(--rz); animation: rtp-breathe 2.8s ease-in-out infinite; animation-delay: calc(var(--i) * -380ms); }
 @keyframes rtp-breathe { 50% { scale: 1 calc(var(--sy) * .84); } }
-.rtp-band { position: absolute; left: 0; right: 0; bottom: 0; height: 30cqh; background: linear-gradient(180deg, #2a1650, #0d0a14); }
-.rtp-band::before { content: ""; position: absolute; inset: 0; background: radial-gradient(40cqw 22cqh at 30% 100%, rgba(255,120,80,.22), transparent 70%), radial-gradient(30cqw 18cqh at 75% 0%, rgba(140,90,255,.35), transparent 70%); }
+.rtp-band { position: absolute; left: 0; right: 0; bottom: 0; height: 30cqh; background: linear-gradient(180deg, #1E1B4B, #0F172A); }
+.rtp-band::before { content: ""; position: absolute; inset: 0; background: radial-gradient(40cqw 22cqh at 30% 100%, rgba(251,191,36,.24), transparent 70%), radial-gradient(30cqw 18cqh at 75% 0%, rgba(56,189,248,.28), transparent 70%); }
 .rtp-stretch-name { left: 4cqw; bottom: 11cqh; text-align: left; font-size: clamp(14px, 2.5cqw, 32px); letter-spacing: .02em; }
 .rtp-stretch-name i { display: block; font-family: var(--rtp-mono); font-style: normal; font-size: .38em; letter-spacing: .2em; text-transform: uppercase; opacity: .7; margin-top: .9em; }
 
@@ -404,7 +404,7 @@ const RTP_CSS = `
 .rtp-seal { width: .82em; right: -.5em; bottom: -.08em; }
 
 /* ---- cut-out ---- */
-.rtp-t-cutout { background: radial-gradient(80cqw 70cqh at 50% 46%, #1c1c1c, var(--bg) 72%); }
+.rtp-t-cutout { background: radial-gradient(80cqw 70cqh at 50% 46%, #151A18, var(--bg) 72%); }
 .rtp-cut-row { display: flex; align-items: center; justify-content: center; gap: 0; translate: 0 -2cqh; font-size: min(calc(100cqw / var(--n1)), 28cqh); line-height: 1; }
 .rtp-t-cutout .rtp-ch { animation: rtp-paste 420ms cubic-bezier(.2,1.4,.4,1) both; animation-delay: calc(var(--i) * 85ms + 120ms); filter: drop-shadow(0 .03em .05em rgba(0,0,0,.55)); }
 @keyframes rtp-paste { from { transform: scale(1.7) rotate(-12deg); opacity: 0; } 30% { opacity: 1; } }
@@ -465,8 +465,8 @@ const RTP_CSS = `
 .rtp-board[data-phase="scatter"] .rtp-cell { animation: rtp-fly 1000ms cubic-bezier(.55,0,.8,.25) both; animation-delay: var(--sd); }
 @keyframes rtp-fly { to { transform: translate(var(--sx), var(--sy)) rotate(var(--sr)) scale(.9); opacity: 0; } }
 .rtp-tile { position: absolute; inset: 0; container-type: size; padding: 7cqmin; display: flex; flex-direction: column; justify-content: space-between; }
-.rtp-tile-index { background: #f4f0e6; color: #121212; }
-.rtp-tile-count { background: #d8f03c; color: #121212; }
+.rtp-tile-index { background: #FAF7F2; color: #111318; }
+.rtp-tile-count { background: #FBBF24; color: #111318; }
 .rtp-tile-k { font-family: var(--rtp-mono); font-size: max(7px, 5cqmin); letter-spacing: .16em; text-transform: uppercase; display: flex; justify-content: space-between; }
 .rtp-tile-name { font-family: var(--rtp-serif); font-size: 15cqmin; line-height: .95; letter-spacing: -.01em; }
 .rtp-tile-roles { font-family: var(--rtp-mono); font-size: max(7px, 4.6cqmin); letter-spacing: .1em; text-transform: uppercase; line-height: 1.6; }
@@ -585,9 +585,9 @@ function BadgeArt({ uid, motto }: { uid: string; motto: string }) {
       <defs data-ds-id="ds-d07cf4a1">
         <path data-ds-id="ds-c218b255" id={uid + "ring"} d="M50 15.5 a34.5 34.5 0 1 1 -0.01 0" />
       </defs>
-      <circle data-ds-id="ds-a5e33804" cx="50" cy="50" r="45" fill="#1f2c69" stroke={DARK} strokeWidth="2" />
+      <circle data-ds-id="ds-a5e33804" cx="50" cy="50" r="45" fill="#2563EB" stroke={DARK} strokeWidth="2" />
       <g data-ds-id="ds-c74937a2" className="rtp-spin rtp-loop">
-        <text data-ds-id="ds-3762aa69" fontSize="9" fill="#f4f0e6" letterSpacing=".4" style={{ fontFamily: "var(--rtp-heavy)" }}>
+        <text data-ds-id="ds-3762aa69" fontSize="9" fill="#FAF7F2" letterSpacing=".4" style={{ fontFamily: "var(--rtp-heavy)" }}>
           <textPath data-ds-id="ds-90e5b23e" href={"#" + uid + "ring"} textLength="215" lengthAdjust="spacing">
             {ring}
           </textPath>
@@ -648,21 +648,21 @@ const FROG = (
 
 const HAT = (
   <>
-    <path data-ds-id="ds-c306a420" d="M60 34 C66 16 80 6 96 2 C92 14 84 28 70 40 Z" fill="#9b4dff" stroke="#2a0f2f" strokeWidth="2" />
-    <path data-ds-id="ds-8563a494" d="M70 30 C78 20 86 12 94 6" stroke="#cfa8ff" strokeWidth="1.6" fill="none" />
-    <path data-ds-id="ds-20eb0bd0" d="M4 70 C12 40 32 22 50 22 C68 22 88 40 96 70 C70 60 30 60 4 70 Z" fill="#ff4f5e" stroke="#2a0f2f" strokeWidth="3" strokeLinejoin="round" />
-    <path data-ds-id="ds-e5c50de7" d="M10 64 C36 55 64 55 90 64" stroke="#c22c3f" strokeWidth="5" fill="none" />
-    <path data-ds-id="ds-830c87aa" d="M37 34 L63 54 M63 34 L37 54" stroke="#fff" strokeWidth="4" strokeLinecap="round" />
-    <circle data-ds-id="ds-9604afdc" cx="36" cy="33" r="2.6" fill="#fff" />
-    <circle data-ds-id="ds-d0b1f383" cx="64" cy="33" r="2.6" fill="#fff" />
-    <circle data-ds-id="ds-bd634983" cx="36" cy="55" r="2.6" fill="#fff" />
-    <circle data-ds-id="ds-e55a00dc" cx="64" cy="55" r="2.6" fill="#fff" />
-    <circle data-ds-id="ds-613c94fe" cx="50" cy="41" r="10.5" fill="#fff" stroke="#2a0f2f" strokeWidth="1.6" />
-    <rect data-ds-id="ds-43032334" x="44.5" y="46" width="11" height="8" rx="2.4" fill="#fff" stroke="#2a0f2f" strokeWidth="1.6" />
-    <circle data-ds-id="ds-668ec6b9" cx="46" cy="40.5" r="3" fill="#2a0f2f" />
-    <circle data-ds-id="ds-5348ac19" cx="54" cy="40.5" r="3" fill="#2a0f2f" />
-    <path data-ds-id="ds-ac8735d7" d="M50 44 L48.6 47 L51.4 47 Z" fill="#2a0f2f" />
-    <path data-ds-id="ds-3d8c402e" d="M48 50 L48 54 M52 50 L52 54" stroke="#2a0f2f" strokeWidth="1.2" />
+    <path data-ds-id="ds-c306a420" d="M60 34 C66 16 80 6 96 2 C92 14 84 28 70 40 Z" fill="#FBBF24" stroke="#0F172A" strokeWidth="2" />
+    <path data-ds-id="ds-8563a494" d="M70 30 C78 20 86 12 94 6" stroke="#FEF08A" strokeWidth="1.6" fill="none" />
+    <path data-ds-id="ds-20eb0bd0" d="M4 70 C12 40 32 22 50 22 C68 22 88 40 96 70 C70 60 30 60 4 70 Z" fill="#F43F5E" stroke="#0F172A" strokeWidth="3" strokeLinejoin="round" />
+    <path data-ds-id="ds-e5c50de7" d="M10 64 C36 55 64 55 90 64" stroke="#FB7185" strokeWidth="5" fill="none" />
+    <path data-ds-id="ds-830c87aa" d="M37 34 L63 54 M63 34 L37 54" stroke="#FFFFFF" strokeWidth="4" strokeLinecap="round" />
+    <circle data-ds-id="ds-9604afdc" cx="36" cy="33" r="2.6" fill="#FFFFFF" />
+    <circle data-ds-id="ds-d0b1f383" cx="64" cy="33" r="2.6" fill="#FFFFFF" />
+    <circle data-ds-id="ds-bd634983" cx="36" cy="55" r="2.6" fill="#FFFFFF" />
+    <circle data-ds-id="ds-e55a00dc" cx="64" cy="55" r="2.6" fill="#FFFFFF" />
+    <circle data-ds-id="ds-613c94fe" cx="50" cy="41" r="10.5" fill="#FFFFFF" stroke="#0F172A" strokeWidth="1.6" />
+    <rect data-ds-id="ds-43032334" x="44.5" y="46" width="11" height="8" rx="2.4" fill="#FFFFFF" stroke="#0F172A" strokeWidth="1.6" />
+    <circle data-ds-id="ds-668ec6b9" cx="46" cy="40.5" r="3" fill="#0F172A" />
+    <circle data-ds-id="ds-5348ac19" cx="54" cy="40.5" r="3" fill="#0F172A" />
+    <path data-ds-id="ds-ac8735d7" d="M50 44 L48.6 47 L51.4 47 Z" fill="#0F172A" />
+    <path data-ds-id="ds-3d8c402e" d="M48 50 L48 54 M52 50 L52 54" stroke="#0F172A" strokeWidth="1.2" />
   </>
 )
 
@@ -673,15 +673,15 @@ function WheelArt() {
         const a = (i * Math.PI) / 4
         return (
           <g data-ds-id="ds-6ba0ad79" key={i}>
-            <line data-ds-id="ds-c70fa169" x1="50" y1="50" x2={50 + Math.cos(a) * 42} y2={50 + Math.sin(a) * 42} stroke="#2f6bff" strokeWidth="6" strokeLinecap="round" />
-            <circle data-ds-id="ds-99f2a41b" cx={50 + Math.cos(a) * 44} cy={50 + Math.sin(a) * 44} r="5.4" fill="#2f6bff" />
+            <line data-ds-id="ds-c70fa169" x1="50" y1="50" x2={50 + Math.cos(a) * 42} y2={50 + Math.sin(a) * 42} stroke="#38BDF8" strokeWidth="6" strokeLinecap="round" />
+            <circle data-ds-id="ds-99f2a41b" cx={50 + Math.cos(a) * 44} cy={50 + Math.sin(a) * 44} r="5.4" fill="#38BDF8" />
           </g>
         )
       })}
-      <circle data-ds-id="ds-292aee56" cx="50" cy="50" r="29" fill="none" stroke="#ff8a1e" strokeWidth="8" />
-      <circle data-ds-id="ds-5be91683" cx="50" cy="50" r="29" fill="none" stroke="#ffb35c" strokeWidth="1.4" strokeDasharray="3 5" />
-      <circle data-ds-id="ds-72635058" cx="50" cy="50" r="10" fill="#ff8a1e" stroke="#15135c" strokeWidth="2" />
-      <circle data-ds-id="ds-54bc3bd8" cx="50" cy="50" r="3.4" fill="#15135c" />
+      <circle data-ds-id="ds-292aee56" cx="50" cy="50" r="29" fill="none" stroke="#FBBF24" strokeWidth="8" />
+      <circle data-ds-id="ds-5be91683" cx="50" cy="50" r="29" fill="none" stroke="#FEF08A" strokeWidth="1.4" strokeDasharray="3 5" />
+      <circle data-ds-id="ds-72635058" cx="50" cy="50" r="10" fill="#F97316" stroke="#0F172A" strokeWidth="2" />
+      <circle data-ds-id="ds-54bc3bd8" cx="50" cy="50" r="3.4" fill="#0F172A" />
     </g>
   )
 }
@@ -717,16 +717,16 @@ const DROPS: { [k: string]: React.ReactNode } = {
   ),
   star: (
     <>
-      <polygon data-ds-id="ds-d61dc613" points={burst(50, 50, 46, 30, 12)} fill="#d8f03c" stroke={DARK} strokeWidth="2.6" strokeLinejoin="round" />
+      <polygon data-ds-id="ds-d61dc613" points={burst(50, 50, 46, 30, 12)} fill="#FBBF24" stroke={DARK} strokeWidth="2.6" strokeLinejoin="round" />
       <text data-ds-id="ds-1799df11" x="50" y="57" textAnchor="middle" fontSize="19" fill={DARK} style={{ fontFamily: "var(--rtp-heavy)" }}>
-        WOW
+        XR
       </text>
     </>
   ),
   hi: (
     <>
-      <path data-ds-id="ds-44a0ee6e" d="M12 18 H88 Q94 18 94 24 V64 Q94 70 88 70 H44 L26 86 L30 70 H12 Q6 70 6 64 V24 Q6 18 12 18 Z" fill="#3d5bff" stroke={DARK} strokeWidth="3" strokeLinejoin="round" />
-      <text data-ds-id="ds-6d7a663f" x="50" y="56" textAnchor="middle" fontSize="30" fill="#fff" style={{ fontFamily: "var(--rtp-heavy)" }}>
+      <path data-ds-id="ds-44a0ee6e" d="M12 18 H88 Q94 18 94 24 V64 Q94 70 88 70 H44 L26 86 L30 70 H12 Q6 70 6 64 V24 Q6 18 12 18 Z" fill="#2563EB" stroke={DARK} strokeWidth="3" strokeLinejoin="round" />
+      <text data-ds-id="ds-6d7a663f" x="50" y="56" textAnchor="middle" fontSize="30" fill="#FFFFFF" style={{ fontFamily: "var(--rtp-heavy)" }}>
         HI!
       </text>
     </>
@@ -898,7 +898,7 @@ function TakeBubble({ c, t }: { c: Ctx; t: RemixTheme }) {
         {line(c.l1)}
         {c.l2 ? line(c.l2) : null}
         <span data-ds-id="ds-af236823" className="rtp-abs rtp-par rtp-burst" style={css({ "--dp": 12 })}>
-          <Sticker data-ds-id="ds-775641fa" art={<polygon points={burst(50, 50, 48, 22, 6)} fill="#ffd43b" />} die={false} className="rtp-slap rtp-in" style={css({ "--dl": "900ms", width: "100%" })} />
+          <Sticker data-ds-id="ds-775641fa" art={<polygon points={burst(50, 50, 48, 22, 6)} fill="#FBBF24" />} die={false} className="rtp-slap rtp-in" style={css({ "--dl": "900ms", width: "100%" })} />
         </span>
         <span data-ds-id="ds-cc597f25" className="rtp-abs rtp-par" style={css({ "--dp": -14, right: "-.36em", top: c.l2 ? "36%" : "-10%" })}>
           <svg data-ds-id="ds-dd9a4126" viewBox="0 0 100 100" className="rtp-spark" aria-hidden="true" style={{ maxWidth: "none" }}>
@@ -917,7 +917,7 @@ function TakeBubble({ c, t }: { c: Ctx; t: RemixTheme }) {
           </svg>
         </span>
       </p>
-      <span data-ds-id="ds-748877a6" className="rtp-pill rtp-pill-bot">{/^\d{4}$/.test(c.year) ? Number(c.year) - 1 + " — " + c.year : c.year}</span>
+      <span data-ds-id="ds-748877a6" className="rtp-pill rtp-pill-bot">{/^\d{4}$/.test(c.year) ? Number(c.year) - 1 + " - " + c.year : c.year}</span>
     </>
   )
 }
@@ -962,7 +962,7 @@ function TakeStretch({ c }: { c: Ctx; t: RemixTheme }) {
   const parts = c.name.split(" ")
   return (
     <>
-      <div data-ds-id="ds-16b0d683" className="rtp-meta-serif rtp-stretch-yr">{c.year}—</div>
+      <div data-ds-id="ds-16b0d683" className="rtp-meta-serif rtp-stretch-yr">{c.year}</div>
       <div data-ds-id="ds-1e4dfc84" className="rtp-band" />
       <div data-ds-id="ds-2382fd27" className="rtp-stretch-row" aria-hidden="true">
         {chars(c.word.toUpperCase()).map((ch, k) => (
@@ -1149,15 +1149,15 @@ export default function TypeRemixPreloader({
   progress,
   durationMs = 7000,
   word = "PORTFOLIO",
-  name = "Ines Calder",
-  discipline = "Graphic Design",
+  name = "Sahli",
+  discipline = "Simulator & UX",
   year = "2026",
-  period = "October 2025 — 2026",
-  handle = "inescalder.studio",
-  roles = ["Motion Design", "Illustration", "Branding", "Packaging"],
-  kicker = "A Design",
-  tagline = "Personal Project",
-  motto = "great day ahead",
+  period = "2020 - 2026",
+  handle = "sahli.id",
+  roles = ["Simulator Dev", "UX Engineering", "Mixed Reality", "Front-End"],
+  kicker = "Interactive",
+  tagline = "Selected Works",
+  motto = "built to ship",
   takes = ALL_TAKES,
   themes,
   moodboard = true,
@@ -1370,7 +1370,7 @@ export default function TypeRemixPreloader({
           data-stick={canStick}
           data-loop={loop}
           role="progressbar"
-          aria-label={"Loading " + name + " — " + cleanWord.toLowerCase()}
+          aria-label={"Loading " + name + " " + cleanWord.toLowerCase()}
           aria-valuemin={0}
           aria-valuemax={100}
           aria-valuenow={Math.floor(pct)}
@@ -1460,11 +1460,11 @@ export default function TypeRemixPreloader({
               </div>
               <div data-ds-id="ds-0c10c22a" className="rtp-hud-bot">
                 <span data-ds-id="ds-29672b60" className="rtp-hud-take">
-                  {rtpTwo(take + 1)} / {rtpTwo(n)} — {LABELS[list[take]]}
+                  {rtpTwo(take + 1)} of {rtpTwo(n)}, {LABELS[list[take]]}
                 </span>
                 {stickers ? (
                   <span data-ds-id="ds-0fe40507" className="rtp-hud-hint" data-off={drops.length > 0 || !loading}>
-                    Click anywhere — stick something
+                    Click anywhere to drop a sticker
                   </span>
                 ) : null}
                 <span data-ds-id="ds-28be6e0f" className="rtp-count">

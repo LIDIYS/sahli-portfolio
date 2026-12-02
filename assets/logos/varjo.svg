@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Varjo XR logo">
-  <rect x="6" y="16" width="52" height="24" rx="10" fill="none" stroke="#F9FAFB" stroke-width="3" />
-  <path d="M16 28h10l6 8 6-8h10" fill="none" stroke="#EADB00" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" />
-  <circle cx="20" cy="28" r="2.2" fill="#EADB00" />
-  <circle cx="44" cy="28" r="2.2" fill="#EADB00" />
-  <text x="32" y="54" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="10" font-weight="700" letter-spacing="2.2" fill="#F9FAFB">VARJO</text>
+  <rect x="6" y="16" width="52" height="24" rx="10" fill="none" stroke="#0F2537" stroke-width="3" />
+  <path d="M16 28h10l6 8 6-8h10" fill="none" stroke="#2C99D6" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" />
+  <circle cx="20" cy="28" r="2.4" fill="#EB2F33" />
+  <circle cx="44" cy="28" r="2.4" fill="#EB2F33" />
+  <text x="32" y="54" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="10" font-weight="700" letter-spacing="2.2" fill="#0F2537">VARJO</text>
 </svg>

@@ -10,9 +10,9 @@
   <script src='https://cdn.tailwindcss.com'></script>
   <style>
     :root {
-      --hwf-bg: #131c0e;
-      --hwf-ink: #f2eee5;
-      --hwf-accent: #eadb00;
+      --hwf-bg: #0c1222;
+      --hwf-ink: #f8fafc;
+      --hwf-accent: #38bdf8;
       --hwf-mono: 'JetBrains Mono', monospace;
     }
     html, body {
@@ -51,7 +51,7 @@
     .hwf-rule {
       position: relative; z-index: 1; display: flex; justify-content: space-between; align-items: center; gap: 16px;
       margin: clamp(16px, 2.2vw, 26px) clamp(20px, 3.4vw, 44px) 0; padding-top: 12px;
-      border-top: 1px solid rgba(234, 219, 0, 0.2);
+      border-top: 1px solid rgba(56, 189, 248, 0.25);
       font-family: var(--hwf-mono); font-size: 10.5px; letter-spacing: .18em; text-transform: uppercase;
     }
     .hwf-hint { opacity: .5; font-size: 10px; }
@@ -66,7 +66,7 @@
     }
   </style>
 </head>
-<body class='w-full h-full bg-[#131c0e] text-[#f2eee5]'>
+<body class='w-full h-full bg-[#0c1222] text-[#f8fafc]'>
   <div class='w-full h-full'>
     <footer id='hwf-footer' class='hwf-root'>
       <canvas id='hwf-canvas' aria-hidden='true'></canvas>
@@ -126,9 +126,9 @@
 
       const opts = {
         wordmark: 'nusalab',
-        background: '#131c0e',
-        ink: '#f2eee5',
-        warm: '#eadb00',
+        background: '#0c1222',
+        ink: '#f8fafc',
+        warm: '#fb7185',
         dotGap: 6,
         radius: 86,
         grain: 0.45,
@@ -187,8 +187,8 @@
       let count = 0;
       let grainTile = null;
 
-      const ink = hwfHex(opts.ink) || [242, 238, 229];
-      const warm = hwfHex(opts.warm) || [234, 219, 0];
+      const ink = hwfHex(opts.ink) || [247, 248, 247];
+      const warm = hwfHex(opts.warm) || [200, 255, 46];
 
       function layout() {
         const rect = root.getBoundingClientRect();
