@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sahli | Marquee &amp; About (Module 02)</title>
+    <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Kanit:wght@300;400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./css/styles.css" />
+  </head>
+  <body class="cinema-grain cinema-vignette">
+    <main>
+      <section id="stack" class="marquee-section" aria-label="Core engineering stack">
+        <div class="marquee-header">
+          <span class="section-kicker"><span class="kicker-dot" aria-hidden="true"></span>Core Engineering Stack</span>
+          <span class="section-kicker">2020 - Present</span>
+        </div>
+        <div class="edge-fade">
+          <div class="marquee-row marquee-row--left" data-row="1"></div>
+          <div class="marquee-row marquee-row--right" data-row="2"></div>
+        </div>
+      </section>
+
+      <section id="about" class="about-section">
+        <div class="about-stack">
+          <span class="section-kicker section-kicker--center" data-reveal data-y="16">
+            <span class="kicker-dot" aria-hidden="true"></span>Profile Summary
+          </span>
+
+          <h2 class="section-display" data-reveal data-y="26">
+            About <span class="heading-accent">Me</span>
+          </h2>
+
+          <p
+            class="about-animtext"
+            data-animtext="I'm Sahli, a Lead Simulator Developer and UX Engineer with 4.5+ years of production experience. I build real-time 3D simulation systems, Mixed Reality apps on Varjo headsets, VR/AR/Desktop tools, and web dashboards from UI design through front-end production."
+          >
+            I&apos;m Sahli, a Lead Simulator Developer and UX Engineer with 4.5+ years of production experience. I build real-time 3D simulation systems, Mixed Reality apps on Varjo headsets, VR/AR/Desktop tools, and web dashboards from UI design through front-end production.
+          </p>
+
+          <div class="linen-callout" data-reveal data-y="22" data-delay="0.08">
+            <p class="linen-callout__label">AI-Assisted Development</p>
+            <p class="linen-callout__text">
+              I use AI coding tools and agent harnesses (Orca, Antigravity, Claude, and Codex) with clear project rules and manual code review across C++, C#, Python, Lua, Java, React, and Electron.
+            </p>
+          </div>
+
+          <div class="metrics-strip" data-reveal data-y="20" data-delay="0.14">
+            <div class="metric-cell">
+              <span class="metric-cell__val">4.5+</span>
+              <span class="metric-cell__label">Years in Production</span>
+            </div>
+            <div class="metric-cell">
+              <span class="metric-cell__val">6+</span>
+              <span class="metric-cell__label">Systems Shipped</span>
+            </div>
+            <div class="metric-cell">
+              <span class="metric-cell__val">4</span>
+              <span class="metric-cell__label">XR, VR, Desktop &amp; Web</span>
+            </div>
+          </div>
+
+          <div data-reveal data-y="16" data-delay="0.18">
+            <a href="./index.html#contact" class="cinema-btn cinema-btn--primary">
+              Let&apos;s Work Together
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M7 17 17 7M7 7h10v10" />
+              </svg>
+            </a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script src="./js/main.js"></script>
+  </body>
+</html>

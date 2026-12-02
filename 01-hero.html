@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sahli | Hero (Module 01)</title>
+    <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Kanit:wght@300;400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./css/styles.css" />
+  </head>
+  <body class="cinema-grain cinema-vignette">
+    <a href="#top" class="skip-link">Skip to hero content</a>
+
+    <header class="site-header" data-reveal data-y="-16">
+      <div class="site-header__inner">
+        <a href="./index.html#top" class="brand-wordmark" aria-label="Sahli home">
+          Sahli<span class="brand-wordmark__dot">.</span>
+        </a>
+
+        <div class="status-pill">
+          <span class="status-pill__dot-wrap" aria-hidden="true">
+            <span class="status-pill__ping"></span>
+            <span class="status-pill__dot"></span>
+          </span>
+          <span>Lead Simulator Dev &amp; UX</span>
+        </div>
+
+        <nav class="site-nav" aria-label="Primary navigation">
+          <a href="./03-services-projects.html#projects" class="site-nav__link">Work</a>
+          <a href="./03-services-projects.html#components" class="site-nav__link">Components</a>
+          <a href="./03-services-projects.html#experience" class="site-nav__link">Experience</a>
+          <a href="./02-marquee-about.html#about" class="site-nav__link">About</a>
+          <a href="./05-collection-footer.html#contact" class="site-nav__link">Contact</a>
+        </nav>
+
+        <button
+          type="button"
+          class="burger-btn"
+          aria-label="Toggle navigation menu"
+          aria-expanded="false"
+          aria-controls="mobile-nav-drawer"
+          data-burger
+        >
+          <span class="burger-btn__bar burger-btn__bar--1"></span>
+          <span class="burger-btn__bar burger-btn__bar--2"></span>
+        </button>
+      </div>
+
+      <div id="mobile-nav-drawer" class="mobile-drawer" data-mobile-menu>
+        <ul class="mobile-drawer__list">
+          <li><a href="./03-services-projects.html#projects" class="mobile-drawer__link">Work</a></li>
+          <li><a href="./03-services-projects.html#components" class="mobile-drawer__link">Components</a></li>
+          <li><a href="./03-services-projects.html#experience" class="mobile-drawer__link">Experience</a></li>
+          <li><a href="./02-marquee-about.html#about" class="mobile-drawer__link">About</a></li>
+          <li><a href="./05-collection-footer.html#contact" class="mobile-drawer__link">Contact</a></li>
+        </ul>
+      </div>
+    </header>
+
+    <main>
+      <section id="top" class="hero-section">
+        <div class="hero-meta-bar" data-reveal data-y="-14" data-delay="0.08">
+          <span>East Jakarta, Indonesia</span>
+          <span>Portfolio 2026</span>
+        </div>
+
+        <div class="hero-centerpiece">
+          <h1 class="hero-headline" data-reveal data-y="32" data-delay="0.14">
+            <span class="hero-heading">Hi, I&apos;m </span><span class="heading-accent">Sahli</span>
+          </h1>
+        </div>
+
+        <div class="hero-bottom-bar">
+          <p class="hero-tagline" data-reveal data-y="18" data-delay="0.28">
+            Lead simulator developer and UX engineer building real-time 3D systems, Mixed Reality apps, and front-end interfaces.
+          </p>
+
+          <div class="hero-scroll-cue" data-reveal data-y="10" data-delay="0.34" aria-hidden="true">
+            <span>Scroll</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 5v14m0 0-5-5m5 5 5-5" />
+            </svg>
+          </div>
+
+          <div class="hero-cta-group" data-reveal data-y="18" data-delay="0.38">
+            <a href="./05-collection-footer.html#contact" class="cinema-btn cinema-btn--primary">
+              Contact Me
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M7 17 17 7M7 7h10v10" />
+              </svg>
+            </a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script src="./js/main.js"></script>
+  </body>
+</html>

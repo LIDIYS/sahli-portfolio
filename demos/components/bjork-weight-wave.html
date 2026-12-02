@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang='en' class='dark'>
+<head>
+  <meta charset='UTF-8'>
+  <meta name='viewport' content='width=device-width, initial-scale=1.0'>
+  <title>Bjork Weight Wave</title>
+  <script src='https://cdn.tailwindcss.com'></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            background: '#090a0f',
+            foreground: '#f3f4f6',
+          }
+        }
+      }
+    }
+  </script>
+  <!-- Geist Font with full variable weight axis 100-900 -->
+  <link rel='preconnect' href='https://fonts.googleapis.com'>
+  <link rel='preconnect' href='https://fonts.gstatic.com' crossorigin>
+  <link href='https://fonts.googleapis.com/css2?family=Geist:wght@100..900&display=swap' rel='stylesheet'>
+  <style>
+    :root {
+      --bjork-bg: #0b0d13;
+      --bjork-text: #f0f2f5;
+      --bjork-accent: #3b82f6;
+      --font-geist: 'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+    body {
+      background-color: var(--bjork-bg);
+      color: var(--bjork-text);
+      font-family: var(--font-geist);
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+    }
+    .weight-wave-glyph {
+      font-family: var(--font-geist);
+      display: inline-block;
+      transform-origin: bottom center;
+      will-change: font-variation-settings, transform, color, margin;
+      transition: margin 0.05s ease-out;
+    }
+  </style>
+</head>
+<body class='dark min-h-screen w-full flex items-center justify-center p-8 bg-[#0b0d13] text-[#f0f2f5] select-none'>
+  <div data-component-demo class='flex min-h-screen w-full items-center justify-center bg-[var(--bjork-bg)] p-8 text-[var(--bjork-text)]'>
+    <div class='w-full max-w-[850px] flex justify-center'>
+      <div class='flex w-[min(880px,calc(100vw-72px))] max-w-full flex-col items-center gap-8'>
+        <div id='weight-wave-root' class='relative w-full select-none' style='height: 156px; touch-action: pan-y;'>
+          <span class='sr-only'>Feel the weight</span>
+          <div id='weight-wave-line' aria-hidden='true' class='absolute inset-0 flex items-center justify-center' style='font-family: var(--font-geist); font-size: 132px; letter-spacing: -0.035em; line-height: 1; white-space: pre; color: #f0f2f5; font-kerning: none;'>
+          </div>
+          <div aria-hidden='true' class='pointer-events-none invisible absolute left-0 top-0 h-0 overflow-hidden'>
+            <div id='min-row' class='inline-flex' style='font-family: var(--font-geist); font-size: 100px; letter-spacing: -0.035em; line-height: 1; white-space: pre; font-kerning: none;'></div>
+            <div id='max-row' class='inline-flex' style='font-family: var(--font-geist); font-size: 100px; letter-spacing: -0.035em; line-height: 1; white-space: pre; font-kerning: none;'></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      const text = 'Feel the weight';
+      const minWeight = 140;
+      const maxWeight = 900;
+      const radius = 0.95;
+      const idle = true;
+      const waveDuration = 3.2;
+      const waveWidth = 1.7;
+      const slant = 0;
+      const fontSize = 132;
+      const tracking = -0.035;
+      const ink = '#f0f2f5';
+      const accent = '#60a5fa';
+      const EDGE = 3;
+      const ADVANCE_ABSORB = 0.42;
+
+      const springCfg = { stiffness: 140, damping: 19, mass: 1 };
+
+      const rootEl = document.getElementById('weight-wave-root');
+      const lineEl = document.getElementById('weight-wave-line');
+      const minRowEl = document.getElementById('min-row');
+      const maxRowEl = document.getElementById('max-row');
+
+      const glyphs = Array.from(text);
+      const glyphElements = [];
+      const states = glyphs.map(() => ({ x: 0, v: 0 }));
+      const written = glyphs.map(() => ({ w: -1, tint: -1 }));
+      const pointer = { x: 0, y: 0, active: false, presence: 0, touch: false };
+
+      // Populate measurement and line rows
+      glyphs.forEach((ch, idx) => {
+        const span = document.createElement('span');
+        span.className = 'weight-wave-glyph';
+        span.textContent = ch;
+        span.style.fontVariationSettings = `'wght' ${minWeight}`;
+        lineEl.appendChild(span);
+        glyphElements.push(span);
+
+        const minSpan = document.createElement('span');
+        minSpan.className = 'inline-block';
+        minSpan.textContent = ch;
+        minSpan.style.fontVariationSettings = `'wght' ${minWeight}`;
+        minRowEl.appendChild(minSpan);
+
+        const maxSpan = document.createElement('span');
+        maxSpan.className = 'inline-block';
+        maxSpan.textContent = ch;
+        maxSpan.style.fontVariationSettings = `'wght' ${maxWeight}`;
+        maxRowEl.appendChild(maxSpan);
+      });
+
+      let metrics = { centers: [], grow: [], fontPx: 0, width: 0 };
+
+      function clamp01(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
+
+      function stepSpring(state, target, cfg, dt) {
+        const force = -cfg.stiffness * (state.x - target) - cfg.damping * state.v;
+        const accel = force / cfg.mass;
+        state.v += accel * dt;
+        state.x += state.v * dt;
+      }
+
+      function idleTarget(i, n, phase) {
+        const c = -EDGE + (n - 1 + EDGE * 2) * phase;
+        const d = (i - c) / waveWidth;
+        return Math.exp(-0.5 * d * d);
+      }
+
+      function measure() {
+        const width = rootEl.clientWidth;
+        if (!width) return;
+        const maxTotal = maxRowEl.scrollWidth;
+        const fit = maxTotal > 0 ? ((width * 0.97) / maxTotal) * 100 : fontSize;
+        const fontPx = Math.max(10, Math.min(fontSize, fit));
+        const s = fontPx / 100;
+
+        const kids = minRowEl.children;
+        const advances = [];
+        let cum = 0;
+        for (let i = 0; i < kids.length; i++) {
+          const adv = kids[i].getBoundingClientRect().width;
+          advances.push(adv);
+          cum += adv;
+        }
+
+        const rowRect = minRowEl.getBoundingClientRect().width;
+        const layoutScale = rowRect > 0 && minRowEl.offsetWidth > 0 ? rowRect / minRowEl.offsetWidth : 1;
+        let run = 0;
+        const centers = [];
+        for (let i = 0; i < advances.length; i++) {
+          const a = advances[i] / layoutScale;
+          centers.push((run + a / 2 - cum / layoutScale / 2) * s);
+          run += a;
+        }
+
+        const heavy = maxRowEl.children;
+        const grow = [];
+        for (let i = 0; i < kids.length; i++) {
+          const h = heavy[i] ? (heavy[i].getBoundingClientRect().width / layoutScale) : 0;
+          grow.push(Math.max(0, (h - advances[i] / layoutScale) / 100));
+        }
+
+        metrics = { centers, grow, fontPx, width };
+        lineEl.style.fontSize = `${fontPx}px`;
+        rootEl.style.height = `${Math.ceil(fontPx * 1.18)}px`;
+      }
+
+      function writeGlyphs(force = false) {
+        const lo = minWeight;
+        const hi = maxWeight;
+        for (let i = 0; i < glyphElements.length; i++) {
+          const el = glyphElements[i];
+          const x = clamp01(states[i]?.x ?? 0);
+          const w = Math.round(lo + (hi - lo) * x);
+          const tintRaw = accent ? clamp01((x - 0.7) / 0.3) : 0;
+          const tint = Math.round(tintRaw * tintRaw * 58);
+          const prev = written[i] ?? { w: -1, tint: -1 };
+
+          if (force || prev.w !== w) {
+            el.style.fontVariationSettings = `'wght' ${w}`;
+            const g = metrics.grow[i] ?? 0;
+            el.style.marginInline = g > 0 ? `${(-(g * ADVANCE_ABSORB * (w - lo)) / (hi - lo || 1) / 2).toFixed(4)}em` : '';
+            if (slant) el.style.transform = `skewX(${(-slant * x).toFixed(2)}deg)`;
+            else if (force) el.style.transform = '';
+          }
+
+          if (force || prev.tint !== tint) {
+            if (tint > 0 && accent) {
+              el.style.color = `color-mix(in oklab, ${accent} ${tint}%, ${ink})`;
+            } else {
+              el.style.color = ink;
+            }
+          }
+          written[i] = { w, tint };
+        }
+      }
+
+      let lastTime = performance.now();
+      function loop(now) {
+        const dt = Math.min((now - lastTime) / 1000, 0.1);
+        lastTime = now;
+        const t = now / 1000;
+
+        const n = glyphs.length;
+        const m = metrics;
+        const p = pointer;
+
+        if (n && m.fontPx) {
+          const presenceTarget = p.active ? 1 : 0;
+          p.presence += (presenceTarget - p.presence) * (1 - Math.exp(-dt * (p.active ? 7 : 2.4)));
+
+          const sigma = Math.max(4, radius * m.fontPx);
+          const lineCx = m.width / 2;
+          const phase = idle ? (t / waveDuration) % 1 : 0;
+          const idleMix = idle ? 1 - p.presence : 0;
+
+          for (let i = 0; i < n; i++) {
+            const st = states[i];
+            if (!st) continue;
+            let target = 0;
+            if (idleMix > 0.001) target += idleTarget(i, n, phase) * idleMix;
+            if (p.presence > 0.001) {
+              const dx = (lineCx + m.centers[i] - p.x) / sigma;
+              const dy = Math.max(0, Math.abs(p.y) - m.fontPx * 0.45) / (sigma * 1.6);
+              target += Math.exp(-0.5 * (dx * dx + dy * dy)) * p.presence;
+            }
+            stepSpring(st, target, springCfg, dt);
+          }
+          writeGlyphs();
+        }
+
+        requestAnimationFrame(loop);
+      }
+
+      // Pointer tracking
+      function toLocal(e) {
+        const rect = rootEl.getBoundingClientRect();
+        const scale = rootEl.offsetWidth > 0 ? rect.width / rootEl.offsetWidth : 1;
+        return {
+          x: (e.clientX - rect.left) / scale,
+          y: (e.clientY - rect.top) / scale - rootEl.offsetHeight / 2,
+          reach: rect,
+          scale,
+        };
+      }
+
+      function onMove(e) {
+        if (e.pointerType === 'touch' && !pointer.touch) return;
+        const { x, y, reach, scale } = toLocal(e);
+        const pad = (metrics.fontPx || 60) * 1.4 * scale;
+        const inside =
+          e.clientX > reach.left - pad &&
+          e.clientX < reach.right + pad &&
+          e.clientY > reach.top - pad &&
+          e.clientY < reach.bottom + pad;
+        pointer.x = x;
+        pointer.y = y;
+        pointer.active = inside;
+      }
+
+      function onDown(e) {
+        if (e.pointerType !== 'touch') return;
+        if (!rootEl.contains(e.target)) return;
+        pointer.touch = true;
+        onMove(e);
+      }
+
+      function onUp(e) {
+        if (e.pointerType !== 'touch') return;
+        pointer.touch = false;
+        pointer.active = false;
+      }
+
+      function onLeave() {
+        pointer.active = false;
+      }
+
+      window.addEventListener('pointermove', onMove, { passive: true });
+      window.addEventListener('pointerdown', onDown, { passive: true });
+      window.addEventListener('pointerup', onUp, { passive: true });
+      window.addEventListener('pointercancel', onUp, { passive: true });
+      document.documentElement.addEventListener('pointerleave', onLeave);
+      window.addEventListener('blur', onLeave);
+
+      const ro = new ResizeObserver(() => {
+        measure();
+        writeGlyphs(true);
+      });
+      ro.observe(rootEl);
+
+      document.fonts.ready.then(() => {
+        measure();
+        writeGlyphs(true);
+      });
+
+      measure();
+      writeGlyphs(true);
+      requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+</html>

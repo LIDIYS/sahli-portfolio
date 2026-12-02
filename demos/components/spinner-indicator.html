@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang='en'>
+<head>
+  <meta charset='UTF-8'>
+  <meta name='viewport' content='width=device-width, initial-scale=1.0'>
+  <title>Spinner Demo</title>
+  <script src='https://cdn.tailwindcss.com'></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            background: '#ffffff',
+            foreground: '#0f172a',
+            'primary-500': '#3b82f6',
+            'danger-500': '#ef4444'
+          }
+        }
+      }
+    };
+  </script>
+</head>
+<body class='min-h-screen bg-slate-50 flex items-center justify-center p-6 text-slate-800'>
+  <div class='flex items-center gap-6 p-8 bg-white rounded-xl shadow-sm border border-slate-100 flex-wrap justify-center'>
+    <!-- size: sm (h-4 w-4) -->
+    <div role='status' class='flex items-center justify-center'>
+      <svg aria-hidden='true' class='h-4 w-4 animate-spin text-slate-700' xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24'>
+        <circle class='opacity-25' cx='12' cy='12' r='10' stroke='currentColor' stroke-width='4'></circle>
+        <path class='opacity-75' fill='currentColor' d='M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z'></path>
+      </svg>
+      <span class='sr-only'>Loading…</span>
+    </div>
+
+    <!-- size: md (h-6 w-6) -->
+    <div role='status' class='flex items-center justify-center'>
+      <svg aria-hidden='true' class='h-6 w-6 animate-spin text-slate-700' xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24'>
+        <circle class='opacity-25' cx='12' cy='12' r='10' stroke='currentColor' stroke-width='4'></circle>
+        <path class='opacity-75' fill='currentColor' d='M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z'></path>
+      </svg>
+      <span class='sr-only'>Loading…</span>
+    </div>
+
+    <!-- size: lg (h-8 w-8) -->
+    <div role='status' class='flex items-center justify-center'>
+      <svg aria-hidden='true' class='h-8 w-8 animate-spin text-slate-700' xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24'>
+        <circle class='opacity-25' cx='12' cy='12' r='10' stroke='currentColor' stroke-width='4'></circle>
+        <path class='opacity-75' fill='currentColor' d='M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z'></path>
+      </svg>
+      <span class='sr-only'>Loading…</span>
+    </div>
+
+    <!-- size: xl (h-10 w-10) -->
+    <div role='status' class='flex items-center justify-center'>
+      <svg aria-hidden='true' class='h-10 w-10 animate-spin text-slate-700' xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24'>
+        <circle class='opacity-25' cx='12' cy='12' r='10' stroke='currentColor' stroke-width='4'></circle>
+        <path class='opacity-75' fill='currentColor' d='M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z'></path>
+      </svg>
+      <span class='sr-only'>Loading…</span>
+    </div>
+
+    <!-- The spinner takes the text color: text-primary-500, size: lg -->
+    <div role='status' class='flex items-center justify-center text-primary-500'>
+      <svg aria-hidden='true' class='h-8 w-8 animate-spin' xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24'>
+        <circle class='opacity-25' cx='12' cy='12' r='10' stroke='currentColor' stroke-width='4'></circle>
+        <path class='opacity-75' fill='currentColor' d='M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z'></path>
+      </svg>
+      <span class='sr-only'>Loading…</span>
+    </div>
+
+    <!-- label is 'Loading orders', text-danger-500, size: lg -->
+    <div role='status' class='flex items-center justify-center text-danger-500'>
+      <svg aria-hidden='true' class='h-8 w-8 animate-spin' xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24'>
+        <circle class='opacity-25' cx='12' cy='12' r='10' stroke='currentColor' stroke-width='4'></circle>
+        <path class='opacity-75' fill='currentColor' d='M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z'></path>
+      </svg>
+      <span class='sr-only'>Loading orders</span>
+    </div>
+  </div>
+</body>
+</html>

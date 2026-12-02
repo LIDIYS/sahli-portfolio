@@ -1,0 +1,20 @@
+# OS & Editor
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*.swo
+.vscode/
+.idea/
+
+# Vercel & Node
+.vercel
+node_modules/
+npm-debug.log*
+*.log
+
+# Unused legacy placeholder visuals & unlinked CV PDF
+assets/visuals/
+assets/Maulidiy_Sahli_CV.pdf
+
+

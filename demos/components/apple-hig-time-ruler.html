@@ -1,0 +1,715 @@
+<!doctype html>
+<html lang='en'>
+<head>
+  <meta charset='UTF-8'>
+  <meta name='viewport' content='width=device-width, initial-scale=1.0'>
+  <title>Time Ruler Component</title>
+  <script src='https://cdn.tailwindcss.com'></script>
+  <style>
+    @keyframes tr-pop {
+      from { opacity: 0; transform: scale(.92) translateY(-4px); }
+      to { opacity: 1; transform: none; }
+    }
+    .animate-pop {
+      animation: tr-pop .24s cubic-bezier(.2,.9,.25,1) forwards;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class='m-0 p-0 antialiased select-none font-[-apple-system,BlinkMacSystemFont,"SF_Pro_Text","SF_Pro_Display",Inter,"Segoe_UI",Roboto,sans-serif]'>
+  <div id='app-root' class='flex min-h-screen w-full flex-col items-center justify-center gap-10 px-4 py-16 transition-colors duration-300' style='background-color: #000000; background-image: radial-gradient(circle, rgba(255,255,255,.06) 0 1px, transparent 1.4px); background-size: 20px 13px; background-position: -6px -1px;'>
+
+    <!-- Segmented Scenario Control -->
+    <div role='tablist' class='relative grid h-8 rounded-[9px] p-[2px]' style='grid-template-columns: repeat(4, minmax(0, 1fr)); background: rgba(118,118,128,.24); width: 328px;'>
+      <div id='segmented-thumb' class='absolute bottom-[2px] top-[2px] rounded-[7px] transition-transform duration-300' style='left: 2px; width: calc((100% - 4px) / 4); transform: translateX(0%); background: #636366; box-shadow: 0 3px 8px rgba(0,0,0,.12), 0 3px 1px rgba(0,0,0,.04); transition-timing-function: cubic-bezier(.2,.9,.25,1);'></div>
+      <button type='button' role='tab' data-scenario='default' class='segment-btn relative z-10 text-[13px] outline-none text-white font-semibold'>Default</button>
+      <button type='button' role='tab' data-scenario='sleep' class='segment-btn relative z-10 text-[13px] outline-none text-white font-medium'>Sleep</button>
+      <button type='button' role='tab' data-scenario='room' class='segment-btn relative z-10 text-[13px] outline-none text-white font-medium'>Room</button>
+      <button type='button' role='tab' data-scenario='focus' class='segment-btn relative z-10 text-[13px] outline-none text-white font-medium'>Focus</button>
+    </div>
+
+    <!-- TimeRuler Container with Responsive Scale -->
+    <div class='flex w-full justify-center sm:scale-[1.25]'>
+      <div id='timeruler-card' class='relative w-full max-w-[380px] rounded-[20px] px-3.5 pb-3.5 pt-4 transition-all duration-300' style='background: #1C1C1E; box-shadow: 0 0 0 .5px rgba(255,255,255,.06), 0 12px 40px rgba(0,0,0,.45); letter-spacing: -0.01em;'>
+        
+        <!-- Top Row: Start time, Ruler bar, End time -->
+        <div class='flex items-center gap-2.5'>
+          <!-- Start Time Button -->
+          <div class='relative'>
+            <button id='start-btn' type='button' aria-haspopup='dialog' aria-expanded='false' class='flex h-11 shrink-0 items-center justify-center gap-1 rounded-[12px] px-3 text-[15px] font-semibold tabular-nums outline-none transition-colors focus-visible:ring-2' style='background: rgba(118,118,128,.24); color: #FFFFFF; --tw-ring-color: #0A84FF;'>
+              <span id='start-roll' class='inline-flex items-center'></span>
+              <span id='start-live-dot' class='ml-0.5 h-1.5 w-1.5 rounded-full hidden' style='background: #0A84FF;' aria-hidden='true'></span>
+            </button>
+
+            <!-- Start Time HIG Wheel Popover -->
+            <div id='picker-popover' role='dialog' aria-label='Start time' class='hidden animate-pop absolute left-0 z-50 rounded-[14px] p-2 top-[calc(100%+8px)] origin-top-left' style='width: 220px; background: rgba(44,44,46,.82); backdrop-filter: blur(30px) saturate(180%); -webkit-backdrop-filter: blur(30px) saturate(180%); box-shadow: 0 0 0 .5px rgba(255,255,255,.1), 0 18px 50px rgba(0,0,0,.55);'>
+              <div class='flex items-center justify-between px-2 pb-1 pt-0.5'>
+                <span class='text-[13px]' style='color: rgba(235,235,245,.6);'>Starts at</span>
+                <button id='picker-now-btn' type='button' class='rounded-full px-2.5 py-1 text-[13px] font-medium' style='color: #0A84FF; background: rgba(10,132,255,0.12);'>Now</button>
+              </div>
+              <div class='relative flex items-center justify-center'>
+                <div class='pointer-events-none absolute inset-x-1 top-1/2 -translate-y-1/2 rounded-[8px]' style='height: 34px; background: rgba(118,118,128,.24);'></div>
+                <div id='wheel-hours' class='relative h-[170px] snap-y snap-mandatory overflow-y-scroll overscroll-contain outline-none no-scrollbar' style='width: 62px; color: #FFFFFF;'></div>
+                <span class='relative pb-0.5 text-[21px]' style='color: #FFFFFF;'>:</span>
+                <div id='wheel-minutes' class='relative h-[170px] snap-y snap-mandatory overflow-y-scroll overscroll-contain outline-none no-scrollbar' style='width: 62px; color: #FFFFFF;'></div>
+              </div>
+              <div class='mt-1 border-t pt-1' style='border-color: rgba(84,84,88,.65); border-top-width: 0.5px;'>
+                <button id='picker-done-btn' type='button' class='h-9 w-full rounded-[10px] text-[15px] font-semibold' style='color: #0A84FF;'>Done</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Main Ruler Track -->
+          <div id='ruler-track' role='slider' tabindex='0' aria-label='Duration' class='relative h-11 min-w-0 flex-1 touch-none select-none rounded-lg outline-none focus-visible:ring-2 cursor-grab' style='--tw-ring-color: #0A84FF;'>
+            <div class='pointer-events-none absolute inset-x-0 top-1/2 h-[28px] -translate-y-1/2'>
+              <!-- Blocked or Out-of-bounds indicators -->
+              <div id='zone-under' class='absolute inset-y-[-3px] left-0 rounded-[4px] hidden' style='background: rgba(118,118,128,.24);'></div>
+              <div id='zone-over' class='absolute inset-y-[-3px] right-0 rounded-[4px] hidden' style='background: rgba(118,118,128,.24);'></div>
+              <div id='zone-blocked' class='absolute inset-y-[-3px] rounded-[4px] hidden' style='background: repeating-linear-gradient(135deg, rgba(235,235,245,.3) 0 1.5px, transparent 1.5px 5px);'></div>
+              <!-- Ticks Container -->
+              <div id='ticks-container' class='absolute inset-0'></div>
+              <!-- Cursor Line -->
+              <div id='cursor-line' class='absolute left-0 top-[-3px] h-[34px] w-[2px] rounded-full will-change-transform' style='background: #FF453A; box-shadow: 0 0 10px #FF453A;'></div>
+            </div>
+            <!-- Hour Labels -->
+            <div id='ruler-labels' class='pointer-events-none absolute inset-x-0 -bottom-3.5 h-3 text-[10px] font-medium tabular-nums' style='color: rgba(235,235,245,.3);' aria-hidden='true'></div>
+          </div>
+
+          <!-- End Time Display -->
+          <div id='end-chip' class='flex h-11 shrink-0 items-center justify-center gap-1 rounded-[12px] px-3 text-[15px] font-semibold tabular-nums relative' style='background: rgba(118,118,128,.24); color: #FFFFFF;'>
+            <span id='end-roll' class='inline-flex items-center'></span>
+            <span id='next-day-badge' class='absolute right-1 top-0.5 text-[10px] font-semibold transition-[opacity,transform] duration-300 opacity-0 translate-y-[3px]' style='color: rgba(235,235,245,.6);' aria-hidden='true'>+1</span>
+          </div>
+        </div>
+
+        <!-- Preset Duration Chips -->
+        <div id='presets-row' class='flex flex-wrap gap-1.5 mt-6'></div>
+
+        <!-- Floating Elastic Badge -->
+        <div id='floating-badge' aria-live='polite' class='pointer-events-none absolute left-0 top-[-12px] flex h-[26px] items-center whitespace-nowrap rounded-full px-2.5 text-[13px] font-semibold tabular-nums text-white will-change-transform' style='background: #FF453A; box-shadow: 0 4px 14px rgba(255,69,58,0.35);'>
+          <span class='relative flex items-center justify-center overflow-hidden'>
+            <span id='badge-duration-content' class='flex items-center justify-center gap-1 transition-all duration-300'></span>
+            <span id='badge-egg-content' class='absolute flex items-center justify-center leading-[1.3] transition-all duration-300 opacity-0 blur-[4px] translate-y-[7px]'></span>
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Scenario Hint Text -->
+    <p id='scenario-hint' class='m-0 max-w-[340px] text-center text-[13px] leading-[18px] sm:mt-4' style='color: rgba(235,235,245,.6);'>
+      Drag, scroll or use arrow keys. Tap the start time to change it. Try landing on 04:20.
+    </p>
+  </div>
+
+  <script>
+    (function() {
+      /* ---------- THEMES & CONSTANTS ---------- */
+      const THEMES = {
+        dark: {
+          card: '#1C1C1E',
+          fill: 'rgba(118,118,128,.24)',
+          fillHi: 'rgba(118,118,128,.36)',
+          label: '#FFFFFF',
+          secondary: 'rgba(235,235,245,.6)',
+          tertiary: 'rgba(235,235,245,.3)',
+          separator: 'rgba(84,84,88,.65)',
+          tick: 'rgba(235,235,245,.22)',
+          tickHot: 'rgba(235,235,245,.6)',
+          material: 'rgba(44,44,46,.82)',
+          red: '#FF453A',
+          blue: '#0A84FF',
+          cardShadow: '0 0 0 .5px rgba(255,255,255,.06), 0 12px 40px rgba(0,0,0,.45)',
+          popShadow: '0 0 0 .5px rgba(255,255,255,.1), 0 18px 50px rgba(0,0,0,.55)',
+        },
+        light: {
+          card: '#FFFFFF',
+          fill: 'rgba(118,118,128,.12)',
+          fillHi: 'rgba(118,118,128,.2)',
+          label: '#000000',
+          secondary: 'rgba(60,60,67,.6)',
+          tertiary: 'rgba(60,60,67,.3)',
+          separator: 'rgba(60,60,67,.29)',
+          tick: 'rgba(60,60,67,.2)',
+          tickHot: 'rgba(60,60,67,.55)',
+          material: 'rgba(250,250,252,.82)',
+          red: '#FF3B30',
+          blue: '#007AFF',
+          cardShadow: '0 0 0 .5px rgba(0,0,0,.05), 0 10px 30px rgba(0,0,0,.08)',
+          popShadow: '0 0 0 .5px rgba(0,0,0,.08), 0 18px 50px rgba(0,0,0,.18)',
+        }
+      };
+
+      const SCENARIOS = {
+        default: {
+          label: 'Default',
+          hint: 'Drag, scroll or use arrow keys. Tap the start time to change it. Try landing on 04:20.',
+          start: '13:37',
+          defaultValue: 494,
+          min: 0,
+          maxHours: 24,
+          step: 1,
+          presets: [15, 30, 60, 480],
+          accent: '#FF453A',
+          blocked: [],
+          easterEggs: true,
+          formatBadge: null
+        },
+        sleep: {
+          label: 'Sleep',
+          hint: 'Bedtime → wake-up. Ends tomorrow, so the end shows +1.',
+          start: '23:30',
+          defaultValue: 480,
+          min: 0,
+          maxHours: 12,
+          step: 15,
+          presets: [360, 450, 480, 540],
+          accent: '#5E5CE6',
+          blocked: [],
+          easterEggs: false,
+          formatBadge: null
+        },
+        room: {
+          label: 'Room',
+          hint: 'Meeting room, 30 min minimum, booked from 17:00. Badge shows the price.',
+          start: '14:00',
+          defaultValue: 90,
+          min: 30,
+          maxHours: 6,
+          step: 15,
+          presets: [30, 60, 90, 120],
+          accent: '#0A84FF',
+          blocked: [{ from: '17:00', to: '18:00' }],
+          easterEggs: false,
+          formatBadge: (m) => `${durLabel(m)} · $${Math.round((m / 60) * 24)}`
+        },
+        focus: {
+          label: 'Focus',
+          hint: 'Do Not Disturb from now. The start follows the clock.',
+          start: 'now',
+          defaultValue: 60,
+          min: 0,
+          maxHours: 12,
+          step: 5,
+          presets: [30, 60, 120, 240],
+          accent: '#BF5AF2',
+          blocked: [],
+          easterEggs: false,
+          formatBadge: (m) => `Silenced · ${durLabel(m)}`
+        }
+      };
+
+      const EGGS = {
+        '04:20': 'blaze it',
+        '16:20': 'blaze it',
+        '13:37': 'leet',
+        '11:11': 'make a wish',
+        '23:11': 'make a wish',
+        '03:14': 'π o\'clock',
+        '15:14': 'π o\'clock',
+        '04:04': 'time not found',
+        '12:34': '1-2-3-4',
+        '00:00': 'midnight',
+        '12:00': 'high noon',
+        '07:47': 'boarding',
+        '10:10': 'watch-ad time',
+        '22:22': 'déjà vu'
+      };
+
+      const pad = (n) => String(n).padStart(2, '0');
+      const wrap = (m) => ((m % 1440) + 1440) % 1440;
+      const parse = (s) => {
+        const parts = s.split(':').map(Number);
+        return wrap((parts[0] || 0) * 60 + (parts[1] || 0));
+      };
+      const key24 = (mins) => `${pad(Math.floor(wrap(mins) / 60))}:${pad(wrap(mins) % 60)}`;
+      const nowMinutes = () => {
+        const d = new Date();
+        return d.getHours() * 60 + d.getMinutes();
+      };
+      const durLabel = (m) => {
+        const h = Math.floor(m / 60);
+        const mm = m % 60;
+        return h && mm ? `${h}h ${mm}m` : h ? `${h}h` : `${mm}m`;
+      };
+
+      /* ---------- STATE ---------- */
+      let currentScenarioId = 'default';
+      let sc = SCENARIOS.default;
+      let currentTheme = THEMES.dark;
+      let isLive = sc.start === 'now';
+      let startMin = isLive ? nowMinutes() : parse(sc.start);
+      let value = sc.defaultValue;
+      let clockTimer = null;
+      let eggTimer = null;
+      let activeEgg = null;
+      let isPickerOpen = false;
+      let dragging = false;
+
+      /* Animation Sim Ref */
+      const INSET = 4;
+      const sim = { target: 0, pos: 0, vel: 0, bpos: 0, bvel: 0, raf: 0 };
+      let tickDoms = [];
+      let maxMins = 24 * 60;
+      let hardMax = maxMins;
+      let lo = 0;
+
+      /* DOM Elements */
+      const root = document.getElementById('timeruler-card');
+      const rulerTrack = document.getElementById('ruler-track');
+      const cursorLine = document.getElementById('cursor-line');
+      const floatingBadge = document.getElementById('floating-badge');
+      const badgeDuration = document.getElementById('badge-duration-content');
+      const badgeEgg = document.getElementById('badge-egg-content');
+      const startBtn = document.getElementById('start-btn');
+      const startRoll = document.getElementById('start-roll');
+      const startLiveDot = document.getElementById('start-live-dot');
+      const endRoll = document.getElementById('end-roll');
+      const nextDayBadge = document.getElementById('next-day-badge');
+      const ticksContainer = document.getElementById('ticks-container');
+      const rulerLabels = document.getElementById('ruler-labels');
+      const presetsRow = document.getElementById('presets-row');
+      const popover = document.getElementById('picker-popover');
+      const hintText = document.getElementById('scenario-hint');
+      const thumb = document.getElementById('segmented-thumb');
+
+      /* ---------- ROLLING DIGIT UTILITY ---------- */
+      function renderRoll(el, text) {
+        const chars = text.split('');
+        let html = '';
+        chars.forEach((c) => {
+          if (/\d/.test(c)) {
+            const d = Number(c);
+            let inner = '';
+            for (let i = 0; i <= 9; i++) {
+              inner += `<span class='block h-[1.3em] leading-[1.3] text-center'>${i}</span>`;
+            }
+            html += `<span class='relative inline-block h-[1.3em] overflow-hidden' style='width:0.6em; mask-image:linear-gradient(transparent,#000 22%,#000 78%,transparent); -webkit-mask-image:linear-gradient(transparent,#000 22%,#000 78%,transparent);'>
+              <span class='absolute inset-x-0 top-0 flex flex-col items-center' style='transform:translateY(${-d * 1.3}em); transition:transform .42s cubic-bezier(.2,.9,.25,1);'>${inner}</span>
+            </span>`;
+          } else {
+            html += `<span class='inline-block leading-[1.3]'>${c}</span>`;
+          }
+        });
+        el.innerHTML = html;
+      }
+
+      /* ---------- REBUILD RULER GEOMETRY ---------- */
+      function rebuildRulerGeometry() {
+        maxMins = Math.max(1, sc.maxHours) * 60;
+        const zones = (sc.blocked || [])
+          .map(b => ({ off: wrap(parse(b.from) - startMin), len: wrap(parse(b.to) - parse(b.from)) || 1440 }))
+          .filter(z => z.off < maxMins);
+        
+        const blockedAhead = zones.filter(z => z.off > 0).map(z => z.off);
+        hardMax = Math.min(maxMins, ...(blockedAhead.length ? blockedAhead : [maxMins]));
+        lo = Math.min(Math.max(0, sc.min || 0), hardMax);
+        value = Math.min(hardMax, Math.max(lo, value));
+        sim.target = value;
+
+        // Zones UI
+        const zoneUnder = document.getElementById('zone-under');
+        const zoneOver = document.getElementById('zone-over');
+        const zoneBlocked = document.getElementById('zone-blocked');
+        const pct = (v) => `calc(${INSET}px + ${v / maxMins} * (100% - ${INSET * 2}px))`;
+
+        if (lo > 0) {
+          zoneUnder.style.width = pct(lo);
+          zoneUnder.classList.remove('hidden');
+        } else {
+          zoneUnder.classList.add('hidden');
+        }
+
+        if (hardMax < maxMins) {
+          zoneOver.style.left = pct(hardMax);
+          zoneOver.classList.remove('hidden');
+        } else {
+          zoneOver.classList.add('hidden');
+        }
+
+        if (zones.length > 0) {
+          const z = zones[0];
+          zoneBlocked.style.left = pct(z.off);
+          zoneBlocked.style.width = `calc(${Math.min(z.len, maxMins - z.off) / maxMins} * (100% - ${INSET * 2}px))`;
+          zoneBlocked.classList.remove('hidden');
+        } else {
+          zoneBlocked.classList.add('hidden');
+        }
+
+        // Ticks
+        const tickEvery = [5, 10, 15, 30, 60, 120, 180].find(s => maxMins / s <= 24) || 240;
+        const labelEvery = [15, 30, 60, 120, 180, 240, 360, 480, 720].find(s => maxMins / s <= 4 && s % tickEvery === 0) || maxMins;
+        const ticks = [];
+        for (let i = 0; i <= Math.floor(maxMins / tickEvery); i++) ticks.push(i * tickEvery);
+
+        ticksContainer.innerHTML = '';
+        tickDoms = [];
+        ticks.forEach(v => {
+          const span = document.createElement('span');
+          span.className = 'absolute top-0 h-full w-px origin-center rounded-full';
+          span.style.left = pct(v);
+          span.style.background = (v % labelEvery === 0) ? currentTheme.tickHot : currentTheme.tick;
+          span.style.transform = 'scaleY(.6)';
+          ticksContainer.appendChild(span);
+          tickDoms.push({ el: span, val: v });
+        });
+
+        // Labels
+        rulerLabels.innerHTML = '';
+        ticks.filter(v => v % labelEvery === 0).forEach(v => {
+          const lbl = document.createElement('span');
+          lbl.className = 'absolute -translate-x-1/2 leading-3';
+          lbl.style.left = pct(v);
+          lbl.textContent = (v % 60 ? `${v}m` : `${v / 60}h`);
+          rulerLabels.appendChild(lbl);
+        });
+      }
+
+      /* ---------- KICK SPRING RAF SIMULATION ---------- */
+      function kick() {
+        if (sim.raf) return;
+        const loop = () => {
+          sim.vel = (sim.vel + (sim.target - sim.pos) * 0.2) * 0.68;
+          sim.pos += sim.vel;
+          sim.bvel = (sim.bvel + (sim.pos - sim.bpos) * 0.11) * 0.74;
+          sim.bpos += sim.bvel;
+
+          const span = rulerTrack.offsetWidth - INSET * 2;
+          const toX = (v) => INSET + (v / maxMins) * span;
+          const cx = toX(sim.pos);
+
+          cursorLine.style.transform = `translateX(${cx - 1}px)`;
+
+          for (let i = 0; i < tickDoms.length; i++) {
+            const item = tickDoms[i];
+            const d = Math.abs(toX(item.val) - cx) / 24;
+            const g = Math.max(0, 1 - d * d);
+            item.el.style.transform = `scaleY(${0.6 + g * 0.4})`;
+            item.el.style.opacity = String(0.6 + g * 0.4);
+          }
+
+          const bw = floatingBadge.offsetWidth;
+          const rw = root.offsetWidth;
+          const bx = Math.min(rw - bw / 2 - 6, Math.max(bw / 2 + 6, rulerTrack.offsetLeft + toX(sim.bpos)));
+          const tilt = Math.max(-7, Math.min(7, sim.bvel * (360 / maxMins) * 2.4));
+          floatingBadge.style.transform = `translateX(${bx - bw / 2}px) rotate(${tilt}deg)`;
+
+          const settled = Math.abs(sim.vel) < 0.01 && Math.abs(sim.target - sim.pos) < 0.01 && Math.abs(sim.bvel) < 0.01 && Math.abs(sim.pos - sim.bpos) < 0.01;
+          if (settled) {
+            sim.pos = sim.bpos = sim.target;
+            sim.raf = 0;
+            return;
+          }
+          sim.raf = requestAnimationFrame(loop);
+        };
+        sim.raf = requestAnimationFrame(loop);
+      }
+
+      /* ---------- UPDATE RENDERED VALUE & DISPLAY ---------- */
+      function updateUI() {
+        const end = startMin + value;
+        const endKey = key24(end);
+        const startKey = key24(startMin);
+
+        // Start & End Roll
+        renderRoll(startRoll, startKey);
+        renderRoll(endRoll, endKey);
+
+        // Live dot
+        if (isLive) {
+          startLiveDot.classList.remove('hidden');
+        } else {
+          startLiveDot.classList.add('hidden');
+        }
+
+        // +1 Next day badge
+        const sDate = new Date();
+        sDate.setHours(Math.floor(startMin / 60), startMin % 60, 0, 0);
+        const eDate = new Date(sDate.getTime() + value * 60000);
+        const nextDay = eDate.toDateString() !== sDate.toDateString();
+        if (nextDay) {
+          nextDayBadge.classList.remove('opacity-0', 'translate-y-[3px]');
+          nextDayBadge.classList.add('opacity-100', 'translate-y-0');
+        } else {
+          nextDayBadge.classList.add('opacity-0', 'translate-y-[3px]');
+          nextDayBadge.classList.remove('opacity-100', 'translate-y-0');
+        }
+
+        // Presets active style
+        document.querySelectorAll('.preset-btn').forEach(btn => {
+          const p = Number(btn.getAttribute('data-preset'));
+          const on = p === value;
+          btn.style.background = on ? `${sc.accent}26` : currentTheme.fill;
+          btn.style.color = on ? sc.accent : currentTheme.label;
+          btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+        });
+
+        // Badge Content
+        if (sc.formatBadge) {
+          badgeDuration.textContent = sc.formatBadge(value);
+        } else {
+          badgeDuration.innerHTML = '';
+          if (value >= 60 || value === 0) {
+            const spanH = document.createElement('span');
+            renderRoll(spanH, `${Math.floor(value / 60)}h`);
+            badgeDuration.appendChild(spanH);
+          }
+          if (value % 60 > 0) {
+            const spanM = document.createElement('span');
+            renderRoll(spanM, `${value % 60}m`);
+            badgeDuration.appendChild(spanM);
+          }
+        }
+
+        // Accent Colors
+        cursorLine.style.background = sc.accent;
+        cursorLine.style.boxShadow = `0 0 10px ${sc.accent}`;
+        floatingBadge.style.background = sc.accent;
+        floatingBadge.style.boxShadow = `0 4px 14px ${sc.accent}59`;
+
+        // Easter Eggs Check
+        if (sc.easterEggs && !sc.formatBadge && EGGS[endKey]) {
+          clearTimeout(eggTimer);
+          eggTimer = setTimeout(() => {
+            activeEgg = EGGS[endKey];
+            badgeEgg.textContent = activeEgg;
+            badgeDuration.classList.add('opacity-0', 'blur-[4px]', '-translate-y-[7px]');
+            badgeEgg.classList.remove('opacity-0', 'blur-[4px]', 'translate-y-[7px]');
+            badgeEgg.classList.add('opacity-100', 'blur-0', 'translate-y-0');
+            sim.bvel += 0.0001;
+            kick();
+          }, 320);
+        } else {
+          clearTimeout(eggTimer);
+          activeEgg = null;
+          badgeDuration.classList.remove('opacity-0', 'blur-[4px]', '-translate-y-[7px]');
+          badgeEgg.classList.remove('opacity-100', 'blur-0', 'translate-y-0');
+          badgeEgg.classList.add('opacity-0', 'blur-[4px]', 'translate-y-[7px]');
+        }
+
+        sim.target = value;
+        kick();
+      }
+
+      function setValue(v) {
+        const clamped = Math.min(hardMax, Math.max(lo, Math.round(v / sc.step) * sc.step));
+        if (value !== clamped) {
+          value = clamped;
+          updateUI();
+        }
+      }
+
+      /* ---------- HIG WHEEL PICKER IMPLEMENTATION ---------- */
+      const ROW = 34;
+      function setupWheel(el, count, currentVal, onChange) {
+        el.innerHTML = '';
+        const topSpacer = document.createElement('div');
+        topSpacer.style.height = `${ROW * 2}px`;
+        el.appendChild(topSpacer);
+
+        for (let i = 0; i < count; i++) {
+          const row = document.createElement('div');
+          row.className = 'flex snap-center items-center justify-center text-[21px] tabular-nums cursor-pointer';
+          row.style.height = `${ROW}px`;
+          row.textContent = pad(i);
+          row.addEventListener('click', () => {
+            el.scrollTo({ top: i * ROW, behavior: 'smooth' });
+          });
+          el.appendChild(row);
+        }
+
+        const bottomSpacer = document.createElement('div');
+        bottomSpacer.style.height = `${ROW * 2}px`;
+        el.appendChild(bottomSpacer);
+
+        const paint = () => {
+          const c = el.scrollTop / ROW;
+          const kids = el.children;
+          for (let i = 1; i < kids.length - 1; i++) {
+            const d = i - 1 - c;
+            const a = Math.max(-1, Math.min(1, d / 2.6));
+            kids[i].style.transform = `perspective(400px) rotateX(${-a * 62}deg) scale(${1 - Math.abs(a) * 0.12})`;
+            kids[i].style.opacity = String(1 - Math.min(1, Math.abs(d) / 2.7) * 0.75);
+          }
+        };
+
+        let scrollTimer;
+        el.addEventListener('scroll', () => {
+          requestAnimationFrame(paint);
+          clearTimeout(scrollTimer);
+          scrollTimer = setTimeout(() => {
+            const selected = Math.max(0, Math.min(count - 1, Math.round(el.scrollTop / ROW)));
+            onChange(selected);
+          }, 90);
+        });
+
+        setTimeout(() => {
+          el.scrollTop = currentVal * ROW;
+          paint();
+        }, 10);
+      }
+
+      const wheelH = document.getElementById('wheel-hours');
+      const wheelM = document.getElementById('wheel-minutes');
+      let tempH = Math.floor(startMin / 60);
+      let tempM = startMin % 60;
+
+      function openPicker() {
+        isPickerOpen = true;
+        popover.classList.remove('hidden');
+        startBtn.style.background = currentTheme.fillHi;
+        tempH = Math.floor(startMin / 60);
+        tempM = startMin % 60;
+        setupWheel(wheelH, 24, tempH, (h) => { tempH = h; });
+        setupWheel(wheelM, 60, tempM, (m) => { tempM = m; });
+      }
+
+      function closePicker() {
+        if (!isPickerOpen) return;
+        isPickerOpen = false;
+        popover.classList.add('hidden');
+        startBtn.style.background = currentTheme.fill;
+      }
+
+      startBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (isPickerOpen) closePicker();
+        else openPicker();
+      });
+
+      document.getElementById('picker-done-btn').addEventListener('click', () => {
+        isLive = false;
+        clearInterval(clockTimer);
+        startMin = tempH * 60 + tempM;
+        rebuildRulerGeometry();
+        updateUI();
+        closePicker();
+      });
+
+      document.getElementById('picker-now-btn').addEventListener('click', () => {
+        isLive = true;
+        startMin = nowMinutes();
+        clearInterval(clockTimer);
+        clockTimer = setInterval(() => {
+          startMin = nowMinutes();
+          updateUI();
+        }, 1000);
+        rebuildRulerGeometry();
+        updateUI();
+        closePicker();
+      });
+
+      document.addEventListener('pointerdown', (e) => {
+        if (isPickerOpen && !popover.contains(e.target) && !startBtn.contains(e.target)) {
+          closePicker();
+        }
+      });
+
+      /* ---------- DRAG & SCROLL INTERACTION ---------- */
+      function getMinsFromClientX(clientX) {
+        const rect = rulerTrack.getBoundingClientRect();
+        const norm = (clientX - rect.left - INSET) / (rect.width - INSET * 2);
+        return Math.min(hardMax, Math.max(lo, norm * maxMins));
+      }
+
+      rulerTrack.addEventListener('pointerdown', (e) => {
+        dragging = true;
+        rulerTrack.classList.remove('cursor-grab');
+        rulerTrack.classList.add('cursor-grabbing');
+        rulerTrack.setPointerCapture(e.pointerId);
+        setValue(getMinsFromClientX(e.clientX));
+      });
+
+      rulerTrack.addEventListener('pointermove', (e) => {
+        if (dragging) {
+          setValue(getMinsFromClientX(e.clientX));
+        }
+      });
+
+      const stopDrag = () => {
+        if (dragging) {
+          dragging = false;
+          rulerTrack.classList.add('cursor-grab');
+          rulerTrack.classList.remove('cursor-grabbing');
+        }
+      };
+      rulerTrack.addEventListener('pointerup', stopDrag);
+      rulerTrack.addEventListener('pointercancel', stopDrag);
+
+      rulerTrack.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+        setValue(sim.target + Math.sign(d) * Math.max(sc.step, Math.min(30, Math.abs(d) * 0.5)));
+      }, { passive: false });
+
+      rulerTrack.addEventListener('keydown', (e) => {
+        const big = e.shiftKey ? 15 : sc.step;
+        if (e.key === 'ArrowRight' || e.key === 'ArrowUp') setValue(value + big);
+        else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') setValue(value - big);
+        else if (e.key === 'Home') setValue(lo);
+        else if (e.key === 'End') setValue(hardMax);
+        else return;
+        e.preventDefault();
+      });
+
+      /* ---------- SCENARIO LOADER ---------- */
+      function loadScenario(id) {
+        currentScenarioId = id;
+        sc = SCENARIOS[id];
+        isLive = sc.start === 'now';
+        clearInterval(clockTimer);
+        if (isLive) {
+          startMin = nowMinutes();
+          clockTimer = setInterval(() => {
+            startMin = nowMinutes();
+            updateUI();
+          }, 1000);
+        } else {
+          startMin = parse(sc.start);
+        }
+        value = sc.defaultValue;
+        sim.pos = sim.bpos = 0; // sweep effect on switch
+
+        // Render Presets
+        presetsRow.innerHTML = '';
+        sc.presets.forEach(p => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'preset-btn h-7 rounded-full px-3 text-[13px] font-medium tabular-nums outline-none transition-colors duration-200 focus-visible:ring-2';
+          btn.setAttribute('data-preset', String(p));
+          btn.textContent = durLabel(p);
+          btn.addEventListener('click', () => setValue(p));
+          presetsRow.appendChild(btn);
+        });
+
+        hintText.textContent = sc.hint;
+        rebuildRulerGeometry();
+        updateUI();
+      }
+
+      // Segmented Button Listener
+      const buttons = document.querySelectorAll('.segment-btn');
+      buttons.forEach((btn, idx) => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-scenario');
+          thumb.style.transform = `translateX(${idx * 100}%)`;
+          buttons.forEach(b => {
+            b.classList.remove('font-semibold');
+            b.classList.add('font-medium');
+          });
+          btn.classList.add('font-semibold');
+          loadScenario(id);
+        });
+      });
+
+      // Initial Load
+      loadScenario('default');
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang='en'>
+<head>
+  <meta charset='UTF-8' />
+  <meta name='viewport' content='width=device-width, initial-scale=1.0' />
+  <title>Side Folder Demo</title>
+  <script src='https://cdn.tailwindcss.com'></script>
+  <style>
+    .ui-sf {
+      --ui-sf-ease: cubic-bezier(0.2, 0.85, 0.25, 1);
+      position: relative;
+      width: 100%;
+      aspect-ratio: 3 / 2;
+      overflow: hidden;
+      container-type: inline-size;
+    }
+
+    /* The folder is drawn on a 440 × 520 grid; cqw keeps every detail in proportion */
+    .ui-sf-icon {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 37%;
+      aspect-ratio: 440 / 520;
+      container-type: inline-size;
+      perspective: 260cqw;
+      perspective-origin: 40% 50%;
+      transform: translate(-50%, -50%);
+      transition: transform 0.6s var(--ui-sf-ease);
+      cursor: pointer;
+    }
+    .ui-sf-icon:hover {
+      transform: translate(-50%, -50%) scale(1.03);
+    }
+
+    .ui-sf-layer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+    .ui-sf-back {
+      filter:
+        drop-shadow(0 5.4cqw 6.4cqw rgba(60, 130, 180, 0.28))
+        drop-shadow(0 1.8cqw 2.7cqw rgba(60, 130, 180, 0.16))
+        drop-shadow(0 0.45cqw 0.9cqw rgba(60, 130, 180, 0.1));
+    }
+
+    /* Documents, in the 1.15 scaled space of the stack */
+    .ui-sf-doc {
+      transform-box: fill-box;
+      transform-origin: center;
+      filter: drop-shadow(0 3px 4px rgba(0, 30, 60, 0.18));
+      transition: transform 0.55s var(--ui-sf-ease);
+    }
+    .ui-sf-doc--top    { transform: translate(83px, 43px) rotate(3deg); }
+    .ui-sf-doc--bottom { transform: translate(78px, 68px) rotate(4deg); }
+    .ui-sf-doc--middle { transform: translate(73px, 56px) rotate(-2deg); }
+    .ui-sf-icon:hover .ui-sf-doc--top    { transform: translate(100px, 35px) rotate(6deg); }
+    .ui-sf-icon:hover .ui-sf-doc--bottom { transform: translate(93px, 75px) rotate(7deg); }
+    .ui-sf-icon:hover .ui-sf-doc--middle { transform: translate(95px, 54px) rotate(0deg); }
+
+    /* Pocket: hinged on its left edge, it swings its right edge towards you on hover */
+    .ui-sf-front {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 86.3636%;
+      height: 100%;
+      -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 380 520' preserveAspectRatio='none'%3E%3Cpath d='M40 0H290Q330 0 330 40V318Q330 338 344 348L364 362Q380 372 380 396V480Q380 520 340 520H40Q0 520 0 480V40Q0 0 40 0Z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+      mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 380 520' preserveAspectRatio='none'%3E%3Cpath d='M40 0H290Q330 0 330 40V318Q330 338 344 348L364 362Q380 372 380 396V480Q380 520 340 520H40Q0 520 0 480V40Q0 0 40 0Z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+      background:
+        linear-gradient(180deg, rgba(0, 40, 75, 0) 76%, rgba(0, 40, 75, 0.26) 100%),
+        linear-gradient(160deg, rgba(132, 214, 248, 0.45) 0%, rgba(69, 170, 220, 0.45) 100%);
+      -webkit-backdrop-filter: blur(4.5cqw) saturate(1.1);
+      backdrop-filter: blur(4.5cqw) saturate(1.1);
+      transform-origin: 0 50%;
+      transition: transform 0.6s var(--ui-sf-ease);
+    }
+    .ui-sf-front svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+    .ui-sf-icon:hover .ui-sf-front { transform: translateZ(3cqw) rotateY(-12deg); }
+
+    @media (prefers-reduced-motion: reduce) {
+      .ui-sf-icon, .ui-sf-doc, .ui-sf-front { transition: none; }
+    }
+  </style>
+</head>
+<body class='min-h-screen bg-white flex items-center justify-center p-10 font-sans antialiased text-neutral-900'>
+  <article class='w-full max-w-sm text-neutral-900'>
+    <div class='ui-sf' role='img' aria-label='Blue folder on its side, with three documents peeking out behind a frosted front pocket'>
+      <div class='ui-sf-icon' aria-hidden='true'>
+        <!-- Back of the folder -->
+        <svg class='ui-sf-layer ui-sf-back' viewBox='0 0 440 520'>
+          <defs>
+            <filter id='sf-hl' x='-10%' y='-10%' width='120%' height='120%'>
+              <feGaussianBlur in='SourceAlpha' stdDeviation='4' result='blur'></feGaussianBlur>
+              <feOffset in='blur' dy='3' result='offset'></feOffset>
+              <feComposite in='blur' in2='offset' operator='arithmetic' k2='1' k3='-1' result='diff'></feComposite>
+              <feFlood flood-color='#fff' flood-opacity='0.65'></feFlood>
+              <feComposite in2='diff' operator='in' result='light'></feComposite>
+              <feComposite in='light' in2='SourceAlpha' operator='in'></feComposite>
+            </filter>
+          </defs>
+          <rect x='0' y='18' width='440' height='486' rx='36' fill='#5bb7ea'></rect>
+          <rect x='0' y='18' width='440' height='486' rx='36' fill='#000' filter='url(#sf-hl)'></rect>
+        </svg>
+
+        <!-- Documents – each one slides out on its own -->
+        <svg class='ui-sf-layer' viewBox='0 0 440 520'>
+          <defs>
+            <linearGradient id='sf-paper' x1='0' y1='0' x2='0' y2='1'>
+              <stop offset='0%' stop-color='#fff'></stop>
+              <stop offset='100%' stop-color='#eaf2f8'></stop>
+            </linearGradient>
+            <symbol id='sf-doc' overflow='visible'>
+              <rect x='0.6' y='0.6' width='278.8' height='348.8' rx='19.4' fill='url(#sf-paper)' stroke='rgba(0,0,0,0.12)' stroke-width='1.2'></rect>
+              <rect x='30' y='87' width='78' height='9' rx='4.5' fill='rgba(0,0,0,0.12)'></rect>
+              <rect x='30' y='115' width='180' height='9' rx='4.5' fill='rgba(0,0,0,0.12)'></rect>
+              <rect x='30' y='143' width='140' height='9' rx='4.5' fill='rgba(0,0,0,0.12)'></rect>
+              <rect x='30' y='171' width='175' height='9' rx='4.5' fill='rgba(0,0,0,0.12)'></rect>
+              <rect x='30' y='199' width='126' height='9' rx='4.5' fill='rgba(0,0,0,0.12)'></rect>
+              <rect x='30' y='227' width='168' height='9' rx='4.5' fill='rgba(0,0,0,0.12)'></rect>
+              <rect x='30' y='255' width='110' height='9' rx='4.5' fill='rgba(0,0,0,0.12)'></rect>
+            </symbol>
+          </defs>
+          <g transform='scale(1.15)'>
+            <use class='ui-sf-doc ui-sf-doc--top' href='#sf-doc'></use>
+            <use class='ui-sf-doc ui-sf-doc--bottom' href='#sf-doc'></use>
+            <use class='ui-sf-doc ui-sf-doc--middle' href='#sf-doc'></use>
+          </g>
+        </svg>
+
+        <!-- Frosted front pocket -->
+        <div class='ui-sf-front'>
+          <svg viewBox='0 0 380 520'>
+            <path d='M40 0H290Q330 0 330 40V318Q330 338 344 348L364 362Q380 372 380 396V480Q380 520 340 520H40Q0 520 0 480V40Q0 0 40 0Z' fill='none' stroke='rgba(255,255,255,0.3)' stroke-width='4'></path>
+          </svg>
+        </div>
+      </div>
+    </div>
+    <h3 class='mt-4 text-lg font-semibold'>Card title</h3>
+    <p class='mt-1 text-sm text-neutral-600'>Short description of the feature.</p>
+  </article>
+</body>
+</html>

@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang='en'>
+<head>
+  <meta charset='UTF-8'>
+  <meta name='viewport' content='width=device-width, initial-scale=1.0'>
+  <title>Mac Style Floating Dock</title>
+  <script src='https://cdn.tailwindcss.com'></script>
+  <style>
+    @keyframes dock-bounce {
+      0%, 100% { transform: translateY(0); }
+      30% { transform: translateY(-22px); }
+      55% { transform: translateY(0); }
+      75% { transform: translateY(-9px); }
+    }
+    .dock-bounce {
+      animation: dock-bounce 0.7s cubic-bezier(0.3, 0, 0.3, 1);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .dock-bounce {
+        animation: none;
+      }
+    }
+  </style>
+</head>
+<body class='m-0 p-0 overflow-hidden font-sans antialiased'>
+  <!-- Demo container from demo.tsx -->
+  <div class='relative min-h-screen bg-gradient-to-br from-indigo-900 via-purple-800 to-fuchsia-700 flex items-center justify-center select-none'>
+    
+    <!-- Ambient subtle background hint -->
+    <div class='text-white/30 text-sm font-medium tracking-wide pointer-events-none'>
+      Hover over the dock below
+    </div>
+
+    <!-- MacFloatingDock Component -->
+    <div class='pointer-events-none fixed inset-x-0 bottom-4 z-50 flex justify-center'>
+      <!-- Hit zone -->
+      <div id='dock-hit-zone' class='pointer-events-auto px-10 pb-1 pt-20'>
+        <nav aria-label='Dock' class='relative'>
+          <!-- Glass panel -->
+          <div
+            id='dock-glass'
+            aria-hidden='true'
+            class='absolute left-1/2 -translate-x-1/2 rounded-[26px] border border-white/15 bg-white/10 shadow-[0_20px_60px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.25)] backdrop-blur-2xl backdrop-saturate-150 transition-[width] duration-200 ease-out'
+            style='top: -14px; bottom: -14px; width: 336px;'
+          >
+            <!-- Sheen along top edge -->
+            <div class='absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-white/50 to-transparent'></div>
+          </div>
+
+          <!-- Icon row -->
+          <ul
+            id='dock-row'
+            class='relative flex'
+            style='width: 308px; height: 52px; gap: 12px;'
+          >
+            <!-- Item 1: Home -->
+            <li class='dock-item relative' data-id='home' data-label='Home' style='width: 52px; height: 52px;'>
+              <div class='dock-inner absolute inset-0 transition-transform duration-200 ease-out' style='transform: translateX(0px);'>
+                <span class='dock-tooltip pointer-events-none absolute left-1/2 -translate-x-1/2 whitespace-nowrap rounded-lg border border-white/15 bg-black/60 px-2.5 py-1 text-xs font-medium text-white shadow-lg backdrop-blur-md opacity-0 transition-opacity duration-200' style='bottom: 62px;'>
+                  Home
+                </span>
+                <button type='button' aria-label='Home' aria-current='page' class='dock-btn absolute inset-0 origin-bottom rounded-[14px] outline-none transition-transform duration-200 ease-out focus-visible:ring-2 focus-visible:ring-white/80' style='transform: scale(1);'>
+                  <span class='dock-icon-tile relative flex h-full w-full items-center justify-center rounded-[14px] bg-gradient-to-br from-sky-400 to-blue-600 text-white shadow-lg shadow-black/30 ring-1 ring-inset ring-white/25'>
+                    <svg width='26' height='26' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'>
+                      <path d='m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z'></path>
+                      <path d='M9 22V12h6v10'></path>
+                    </svg>
+                    <span class='pointer-events-none absolute inset-x-0 top-0 h-1/2 rounded-t-[14px] bg-gradient-to-b from-white/30 to-transparent'></span>
+                  </span>
+                </button>
+                <span aria-hidden='true' class='dock-active-dot absolute left-1/2 h-1 w-1 -translate-x-1/2 rounded-full bg-white/80 opacity-100 transition-opacity duration-300' style='bottom: -10px;'></span>
+              </div>
+            </li>
+
+            <!-- Item 2: Search -->
+            <li class='dock-item relative' data-id='search' data-label='Search' style='width: 52px; height: 52px;'>
+              <div class='dock-inner absolute inset-0 transition-transform duration-200 ease-out' style='transform: translateX(0px);'>
+                <span class='dock-tooltip pointer-events-none absolute left-1/2 -translate-x-1/2 whitespace-nowrap rounded-lg border border-white/15 bg-black/60 px-2.5 py-1 text-xs font-medium text-white shadow-lg backdrop-blur-md opacity-0 transition-opacity duration-200' style='bottom: 62px;'>
+                  Search
+                </span>
+                <button type='button' aria-label='Search' class='dock-btn absolute inset-0 origin-bottom rounded-[14px] outline-none transition-transform duration-200 ease-out focus-visible:ring-2 focus-visible:ring-white/80' style='transform: scale(1);'>
+                  <span class='dock-icon-tile relative flex h-full w-full items-center justify-center rounded-[14px] bg-gradient-to-br from-violet-400 to-indigo-600 text-white shadow-lg shadow-black/30 ring-1 ring-inset ring-white/25'>
+                    <svg width='26' height='26' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'>
+                      <circle cx='11' cy='11' r='7'></circle>
+                      <path d='m20 20-3.5-3.5'></path>
+                    </svg>
+                    <span class='pointer-events-none absolute inset-x-0 top-0 h-1/2 rounded-t-[14px] bg-gradient-to-b from-white/30 to-transparent'></span>
+                  </span>
+                </button>
+                <span aria-hidden='true' class='dock-active-dot absolute left-1/2 h-1 w-1 -translate-x-1/2 rounded-full bg-white/80 opacity-0 transition-opacity duration-300' style='bottom: -10px;'></span>
+              </div>
+            </li>
+
+            <!-- Item 3: Mail -->
+            <li class='dock-item relative' data-id='mail' data-label='Mail' style='width: 52px; height: 52px;'>
+              <div class='dock-inner absolute inset-0 transition-transform duration-200 ease-out' style='transform: translateX(0px);'>
+                <span class='dock-tooltip pointer-events-none absolute left-1/2 -translate-x-1/2 whitespace-nowrap rounded-lg border border-white/15 bg-black/60 px-2.5 py-1 text-xs font-medium text-white shadow-lg backdrop-blur-md opacity-0 transition-opacity duration-200' style='bottom: 62px;'>
+                  Mail
+                </span>
+                <button type='button' aria-label='Mail' class='dock-btn absolute inset-0 origin-bottom rounded-[14px] outline-none transition-transform duration-200 ease-out focus-visible:ring-2 focus-visible:ring-white/80' style='transform: scale(1);'>
+                  <span class='dock-icon-tile relative flex h-full w-full items-center justify-center rounded-[14px] bg-gradient-to-br from-rose-400 to-pink-600 text-white shadow-lg shadow-black/30 ring-1 ring-inset ring-white/25'>
+                    <svg width='26' height='26' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'>
+                      <rect width='20' height='16' x='2' y='4' rx='2'></rect>
+                      <path d='m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7'></path>
+                    </svg>
+                    <span class='pointer-events-none absolute inset-x-0 top-0 h-1/2 rounded-t-[14px] bg-gradient-to-b from-white/30 to-transparent'></span>
+                  </span>
+                </button>
+                <span aria-hidden='true' class='dock-active-dot absolute left-1/2 h-1 w-1 -translate-x-1/2 rounded-full bg-white/80 opacity-0 transition-opacity duration-300' style='bottom: -10px;'></span>
+              </div>
+            </li>
+
+            <!-- Item 4: Profile -->
+            <li class='dock-item relative' data-id='profile' data-label='Profile' style='width: 52px; height: 52px;'>
+              <div class='dock-inner absolute inset-0 transition-transform duration-200 ease-out' style='transform: translateX(0px);'>
+                <span class='dock-tooltip pointer-events-none absolute left-1/2 -translate-x-1/2 whitespace-nowrap rounded-lg border border-white/15 bg-black/60 px-2.5 py-1 text-xs font-medium text-white shadow-lg backdrop-blur-md opacity-0 transition-opacity duration-200' style='bottom: 62px;'>
+                  Profile
+                </span>
+                <button type='button' aria-label='Profile' class='dock-btn absolute inset-0 origin-bottom rounded-[14px] outline-none transition-transform duration-200 ease-out focus-visible:ring-2 focus-visible:ring-white/80' style='transform: scale(1);'>
+                  <span class='dock-icon-tile relative flex h-full w-full items-center justify-center rounded-[14px] bg-gradient-to-br from-amber-300 to-orange-500 text-white shadow-lg shadow-black/30 ring-1 ring-inset ring-white/25'>
+                    <svg width='26' height='26' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'>
+                      <path d='M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2'></path>
+                      <circle cx='12' cy='7' r='4'></circle>
+                    </svg>
+                    <span class='pointer-events-none absolute inset-x-0 top-0 h-1/2 rounded-t-[14px] bg-gradient-to-b from-white/30 to-transparent'></span>
+                  </span>
+                </button>
+                <span aria-hidden='true' class='dock-active-dot absolute left-1/2 h-1 w-1 -translate-x-1/2 rounded-full bg-white/80 opacity-0 transition-opacity duration-300' style='bottom: -10px;'></span>
+              </div>
+            </li>
+
+            <!-- Item 5: Settings -->
+            <li class='dock-item relative' data-id='settings' data-label='Settings' style='width: 52px; height: 52px;'>
+              <div class='dock-inner absolute inset-0 transition-transform duration-200 ease-out' style='transform: translateX(0px);'>
+                <span class='dock-tooltip pointer-events-none absolute left-1/2 -translate-x-1/2 whitespace-nowrap rounded-lg border border-white/15 bg-black/60 px-2.5 py-1 text-xs font-medium text-white shadow-lg backdrop-blur-md opacity-0 transition-opacity duration-200' style='bottom: 62px;'>
+                  Settings
+                </span>
+                <button type='button' aria-label='Settings' class='dock-btn absolute inset-0 origin-bottom rounded-[14px] outline-none transition-transform duration-200 ease-out focus-visible:ring-2 focus-visible:ring-white/80' style='transform: scale(1);'>
+                  <span class='dock-icon-tile relative flex h-full w-full items-center justify-center rounded-[14px] bg-gradient-to-br from-slate-400 to-slate-600 text-white shadow-lg shadow-black/30 ring-1 ring-inset ring-white/25'>
+                    <svg width='26' height='26' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'>
+                      <path d='M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z'></path>
+                      <circle cx='12' cy='12' r='3'></circle>
+                    </svg>
+                    <span class='pointer-events-none absolute inset-x-0 top-0 h-1/2 rounded-t-[14px] bg-gradient-to-b from-white/30 to-transparent'></span>
+                  </span>
+                </button>
+                <span aria-hidden='true' class='dock-active-dot absolute left-1/2 h-1 w-1 -translate-x-1/2 rounded-full bg-white/80 opacity-0 transition-opacity duration-300' style='bottom: -10px;'></span>
+              </div>
+            </li>
+          </ul>
+        </nav>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      const BASE = 52;
+      const GAP = 12;
+      const PAD = 14;
+      const MAX_SCALE = 1.85;
+      const SPREAD = 62;
+      const pitch = BASE + GAP;
+
+      const hitZone = document.getElementById('dock-hit-zone');
+      const row = document.getElementById('dock-row');
+      const glass = document.getElementById('dock-glass');
+      const items = Array.from(row.querySelectorAll('.dock-item'));
+      const numItems = items.length;
+      const rowWidth = numItems * BASE + (numItems - 1) * GAP;
+      const centers = items.map((_, i) => i * pitch + BASE / 2);
+
+      let mouseX = null;
+      let activeId = 'home';
+      let reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      window.matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', (e) => {
+        reduceMotion = e.matches;
+        render();
+      });
+
+      function render() {
+        const scales = items.map((_, i) => {
+          if (mouseX === null || reduceMotion) return 1;
+          const dist = mouseX - centers[i];
+          return 1 + (MAX_SCALE - 1) * Math.exp(-(dist * dist) / (2 * SPREAD * SPREAD));
+        });
+
+        const extra = scales.map(s => (s - 1) * BASE);
+        const totalExtra = extra.reduce((sum, e) => sum + e, 0);
+        const shifts = extra.map((_, i) => {
+          const before = extra.slice(0, i).reduce((sum, e) => sum + e, 0);
+          return before + extra[i] / 2 - totalExtra / 2;
+        });
+
+        let nearest = 0;
+        let maxScale = scales[0];
+        for (let i = 1; i < scales.length; i++) {
+          if (scales[i] > maxScale) {
+            maxScale = scales[i];
+            nearest = i;
+          }
+        }
+        const showLabel = mouseX !== null && scales[nearest] > 1.3;
+
+        // Update glass panel width
+        glass.style.width = (rowWidth + PAD * 2 + totalExtra) + 'px';
+
+        // Update each item
+        items.forEach((itemEl, i) => {
+          const inner = itemEl.querySelector('.dock-inner');
+          const btn = itemEl.querySelector('.dock-btn');
+          const tooltip = itemEl.querySelector('.dock-tooltip');
+          const dot = itemEl.querySelector('.dock-active-dot');
+          const scale = scales[i];
+          const shift = shifts[i];
+          const isCurrentActive = itemEl.dataset.id === activeId;
+
+          inner.style.transform = `translateX(${shift}px)`;
+          btn.style.transform = `scale(${scale})`;
+          btn.setAttribute('aria-current', isCurrentActive ? 'page' : 'false');
+
+          tooltip.style.bottom = (BASE * scale + 10) + 'px';
+          if (showLabel && nearest === i) {
+            tooltip.classList.remove('opacity-0');
+            tooltip.classList.add('opacity-100');
+          } else {
+            tooltip.classList.remove('opacity-100');
+            tooltip.classList.add('opacity-0');
+          }
+
+          if (isCurrentActive) {
+            dot.classList.remove('opacity-0');
+            dot.classList.add('opacity-100');
+          } else {
+            dot.classList.remove('opacity-100');
+            dot.classList.add('opacity-0');
+          }
+        });
+      }
+
+      hitZone.addEventListener('mousemove', (e) => {
+        const rect = row.getBoundingClientRect();
+        mouseX = e.clientX - rect.left;
+        render();
+      });
+
+      hitZone.addEventListener('mouseleave', () => {
+        mouseX = null;
+        render();
+      });
+
+      items.forEach((itemEl, i) => {
+        const btn = itemEl.querySelector('.dock-btn');
+        const tile = itemEl.querySelector('.dock-icon-tile');
+        const id = itemEl.dataset.id;
+
+        btn.addEventListener('focus', () => {
+          mouseX = centers[i];
+          render();
+        });
+
+        btn.addEventListener('blur', () => {
+          mouseX = null;
+          render();
+        });
+
+        btn.addEventListener('click', () => {
+          activeId = id;
+          console.log('Selected:', id);
+
+          // Bounce trigger
+          tile.classList.remove('dock-bounce');
+          void tile.offsetWidth; // Force reflow
+          tile.classList.add('dock-bounce');
+
+          render();
+        });
+
+        tile.addEventListener('animationend', () => {
+          tile.classList.remove('dock-bounce');
+        });
+      });
+
+      render();
+    })();
+  </script>
+</body>
+</html>

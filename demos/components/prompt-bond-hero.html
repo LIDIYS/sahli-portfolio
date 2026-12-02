@@ -1,0 +1,992 @@
+<!doctype html>
+<html lang='en' data-mode='light'>
+<head>
+  <meta charset='utf-8' />
+  <meta name='viewport' content='width=device-width, initial-scale=1.0' />
+  <title>Prompt Canvas — Sahli UI Lab</title>
+  <link rel='preconnect' href='https://fonts.googleapis.com'>
+  <link rel='preconnect' href='https://fonts.gstatic.com' crossorigin>
+  <link href='https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,200..800&family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&display=swap' rel='stylesheet'>
+  <script src='https://cdn.tailwindcss.com'></script>
+  <script>
+    tailwind.config = {
+      darkMode: ['selector', '[data-mode="dark"]'],
+      theme: {
+        extend: {
+          colors: {
+            background: '#F8F6F1',
+            foreground: '#26282d',
+            primary: '#845c73',
+            border: '#b4b0ab'
+          }
+        }
+      }
+    }
+  </script>
+  <script src='https://unpkg.com/lucide@latest/dist/umd/lucide.min.js'></script>
+  <style>
+    :root {
+      color-scheme: light;
+      --v-pink: #F0A4CC;
+      --v-olive: #A8BC75;
+      --v-blue: #95BAE8;
+      --v-yellow: #F1D369;
+      --v-canvas: #FBF4E6;
+      --v-paper: #FFFFFF;
+      --v-beige: #EEE9E1;
+      --v-ink: #26282d;
+      --v-on-ink: #F8F6F1;
+      --v-text: #26282d;
+      --v-text-2: #464951;
+      --v-brand: #9C3E6E;
+      --v-border: #b4b0ab;
+      --v-pink-deep: #d693b7;
+      --v-olive-deep: #808F53;
+      --v-blue-deep: #8BA2C8;
+      --v-yellow-deep: #E8C84D;
+      --font-display: 'Bricolage Grotesque', ui-sans-serif, system-ui, sans-serif;
+      --font-text: 'DM Sans', ui-sans-serif, system-ui, sans-serif;
+      --r-pill: 999px;
+      --r-card: 20px;
+      --r-xs: 4px;
+      --r-panel: 24px;
+      --ui: 1;
+    }
+    [data-mode='dark'], .dark {
+      color-scheme: dark;
+      --v-canvas: #15171A;
+      --v-paper: #20242A;
+      --v-beige: #292F37;
+      --v-ink: #f3f4f4;
+      --v-on-ink: #15171A;
+      --v-text: #f3f4f4;
+      --v-text-2: #bdc1c5;
+      --v-border: #4e5359;
+      --v-brand: #F0A4CC;
+      --v-pink: #F0A4CC;
+      --v-pink-deep: #d693b7;
+      --v-olive: #A8BC75;
+      --v-olive-deep: #96a86a;
+      --v-blue: #95BAE8;
+      --v-blue-deep: #86a6cf;
+      --v-yellow: #F1D369;
+      --v-yellow-deep: #d6bc60;
+    }
+
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 0; overflow: hidden; background: var(--v-canvas); color: var(--v-text); font-family: var(--font-text); }
+
+    .bond-scene {
+      position: relative;
+      width: 100%;
+      height: 100dvh;
+      min-height: 560px;
+      overflow: hidden;
+      background: var(--v-canvas);
+    }
+
+    .bond-background {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+      background: radial-gradient(ellipse at 12% 30%, #ebedff, transparent 60%), radial-gradient(ellipse at 85% 85%, #dbf8ff, transparent 65%), #f3f2f8;
+      transition: background 0.6s ease;
+    }
+    [data-mode='dark'] .bond-background {
+      background: radial-gradient(ellipse at 20% 60%, #4a4364, transparent 65%), radial-gradient(ellipse at 90% 20%, #8E80BC, transparent 70%), #2b2836;
+    }
+
+    .prompt-story {
+      position: absolute;
+      inset: 0;
+      --u: var(--ui, 1);
+      padding: calc(90px * var(--u)) 0 calc(90px * var(--u));
+      display: flex;
+      align-items: center;
+      flex-direction: column;
+      justify-content: center;
+      color: var(--v-text);
+      --ink-on-body: #1a1620;
+      --paper-on-body: #fbf4e6bf;
+      --field-glass: color-mix(in srgb, var(--v-paper) 70%, transparent);
+      --field-edge: color-mix(in srgb, var(--v-ink) 14%, transparent);
+      --field-ink: var(--v-ink);
+    }
+    [data-mode='dark'] .prompt-story {
+      --ink-on-body: #F6EFE2;
+      --paper-on-body: #1a1620b8;
+      --field-glass: #F6EFE247;
+      --field-edge: #F6EFE299;
+      --field-ink: #F6EFE2;
+    }
+
+    .prompt-membrane {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+    }
+    .stage-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    .prompt-title {
+      position: relative;
+      text-align: center;
+      z-index: 4;
+    }
+    .prompt-headline {
+      font: 500 min(calc(60px * var(--u)), 5.5vw)/1.02 var(--font-display);
+      letter-spacing: -0.045em;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.28em;
+    }
+    .headline-one { color: var(--v-text); }
+    .headline-two { color: var(--v-brand); transition: color 0.3s ease; }
+
+    .prompt-theatre {
+      position: relative;
+      width: min(calc(960px * var(--u)), 100%);
+      height: min(calc(440px * var(--u)), 48vh);
+      flex-shrink: 0;
+      margin: calc(24px * var(--u)) 0 calc(4px * var(--u));
+      --field-w: min(calc(600px * var(--u)), 84%);
+      --field-h: calc(64px * var(--u));
+      --panel-h: calc(100% - var(--field-h));
+    }
+
+    .living-prompt {
+      position: absolute;
+      isolation: isolate;
+      z-index: 6;
+      left: 50%;
+      top: 50%;
+      width: var(--field-w);
+      height: var(--field-h);
+      transform: translate(-50%, -50%);
+      display: flex;
+      align-items: center;
+      gap: calc(14px * var(--u));
+      padding: 0 calc(8px * var(--u)) 0 calc(18px * var(--u));
+      color: var(--field-ink);
+      transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .living-prompt::before {
+      content: '';
+      position: absolute;
+      inset: -4px -3px;
+      z-index: -1;
+      border-radius: 999px;
+      background: var(--field-glass);
+      box-shadow: inset 0 1px 0 #ffffff55, 0 0 0 1px var(--field-edge), 0 14px 40px -22px #0007;
+      transition: opacity 0.5s ease, box-shadow 0.35s ease;
+    }
+    .prompt-story[data-bonded='true'] .living-prompt::before {
+      opacity: 0;
+    }
+    .prompt-story[data-bonded='true'] .living-prompt {
+      transform: translate(-50%, calc(50% + 120px * var(--u)));
+      color: var(--ink-on-body);
+    }
+
+    .prompt-prefix {
+      font: 300 calc(24px * var(--u)) var(--font-text);
+      opacity: 0.55;
+    }
+    .prompt-input {
+      min-width: 0;
+      flex: 1;
+      height: 100%;
+      border: 0;
+      background: transparent;
+      outline: 0;
+      font: 400 calc(19px * var(--u)) var(--font-text);
+      color: inherit;
+    }
+    .prompt-input::placeholder {
+      color: color-mix(in srgb, var(--field-ink) 50%, transparent);
+    }
+
+    .prompt-send {
+      position: relative;
+      width: calc(44px * var(--u));
+      height: calc(44px * var(--u));
+      border-radius: 999px;
+      display: grid;
+      place-items: center;
+      background: var(--v-brand);
+      color: #fff;
+      border: none;
+      cursor: pointer;
+      transition: transform 0.2s ease, background 0.3s ease;
+    }
+    .prompt-send:hover { transform: scale(1.05); }
+
+    .chat-panel {
+      position: absolute;
+      z-index: 5;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: var(--field-w);
+      height: var(--panel-h);
+      box-sizing: border-box;
+      padding: calc(14px * var(--u)) calc(20px * var(--u)) calc(var(--field-h) + 6px * var(--u));
+      display: flex;
+      flex-direction: column;
+      gap: calc(8px * var(--u));
+      color: var(--ink-on-body);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.6s ease;
+    }
+    .chat-panel[data-open='true'] {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .chat-sent {
+      align-self: flex-end;
+      max-width: 82%;
+    }
+    .chat-bubble-me {
+      background: var(--paper-on-body);
+      color: var(--ink-on-body);
+      font: 400 calc(13px * var(--u))/1.35 var(--font-text);
+      padding: calc(7px * var(--u)) calc(14px * var(--u));
+      border-radius: 14px 14px 4px 14px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+      display: inline-block;
+    }
+
+    .chat-work {
+      list-style: none;
+      margin: 0;
+      padding: 0 2px;
+      display: flex;
+      flex-direction: column;
+      gap: calc(6px * var(--u));
+    }
+    .chat-row {
+      display: flex;
+      align-items: center;
+      gap: calc(10px * var(--u));
+      font: 500 calc(12px * var(--u))/1.3 var(--font-text);
+      opacity: 0;
+      transform: translateY(6px);
+      transition: all 0.4s ease;
+    }
+    .chat-row[data-visible='true'] {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .chat-row-glyph {
+      width: calc(20px * var(--u));
+      height: calc(20px * var(--u));
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: color-mix(in srgb, var(--v-olive-deep) 60%, transparent);
+      color: #fff;
+      flex-shrink: 0;
+    }
+    .chat-row[data-tone='prepare'] .chat-row-glyph { background: var(--v-blue-deep); }
+    .chat-row[data-tone='reach'] .chat-row-glyph { background: var(--v-brand); }
+    .chat-row[data-tone='kept'] .chat-row-glyph { background: var(--v-yellow-deep); }
+    .chat-row[data-tone='automation'] .chat-row-glyph { background: var(--v-olive-deep); }
+
+    .chat-reply {
+      display: flex;
+      gap: calc(9px * var(--u));
+      align-items: flex-end;
+      max-width: 90%;
+      opacity: 0;
+      transform: translateY(6px);
+      transition: all 0.4s ease;
+    }
+    .chat-reply[data-visible='true'] {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .chat-bubble-reply {
+      flex: 1;
+      padding: calc(8px * var(--u)) calc(14px * var(--u));
+      border-radius: 14px 14px 14px 4px;
+      background: var(--paper-on-body);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+      font: 400 calc(12px * var(--u))/1.42 var(--font-text);
+      position: relative;
+    }
+
+    .bud-button {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: calc(26px * var(--u));
+      padding: 0 calc(12px * var(--u));
+      font-size: calc(11px * var(--u));
+      font-weight: 600;
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--v-yellow-deep) 45%, var(--paper-on-body));
+      color: var(--ink-on-body);
+      border: 1px solid color-mix(in srgb, var(--v-yellow-deep) 65%, transparent);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .bud-button:hover { background: var(--v-yellow-deep); color: #000; }
+
+    /* Floating environmental nodes */
+    .thing {
+      position: absolute;
+      display: flex;
+      align-items: center;
+      gap: calc(10px * var(--u));
+      white-space: nowrap;
+      pointer-events: auto;
+      cursor: default;
+      user-select: none;
+      transition: opacity 0.4s ease;
+    }
+    .thing-shape {
+      position: relative;
+      width: calc(44px * var(--u));
+      height: calc(42px * var(--u));
+      display: grid;
+      place-items: center;
+      border-radius: 46% 54% 52% 48%/56% 44% 56% 44%;
+      background: radial-gradient(130% 120% at 28% 22%, #fff, var(--fill) 55%, var(--kind) 100%);
+      box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--kind) 55%, transparent), 0 8px 18px -8px rgba(0,0,0,0.2);
+      color: #1a1620;
+      animation: pb-blob 8s ease-in-out infinite alternate;
+    }
+    .thing[data-kind='memory'] { --kind: var(--v-olive-deep); --fill: var(--v-olive); }
+    .thing[data-kind='teammate'] { --kind: var(--v-blue-deep); --fill: var(--v-blue); }
+    .thing[data-kind='subagent'] { --kind: #4a4364; --fill: #8E80BC; }
+    .thing[data-kind='report'] { --kind: var(--v-yellow-deep); --fill: var(--v-yellow); }
+    .thing[data-kind='file'] { --kind: var(--v-pink-deep); --fill: var(--v-pink); }
+    .thing[data-kind='skill'] { --kind: var(--v-olive-deep); --fill: var(--v-yellow); }
+
+    .thing-label {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      font: 700 calc(12px * var(--u))/1.15 var(--font-text);
+      color: var(--v-text);
+    }
+    .thing-label em {
+      font-style: normal;
+      font-size: calc(8.5px * var(--u));
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--v-text-2);
+    }
+    .thing-label small {
+      font-weight: 500;
+      font-size: calc(10px * var(--u));
+      color: var(--v-text-2);
+    }
+
+    @keyframes pb-blob {
+      0% { border-radius: 46% 54% 52% 48%/56% 44% 56% 44%; }
+      50% { border-radius: 56% 44% 45% 55%/44% 58% 42% 56%; }
+      100% { border-radius: 42% 58% 58% 42%/52% 42% 58% 48%; }
+    }
+
+    /* Organism blinking eyes */
+    .eyes {
+      position: absolute;
+      display: flex;
+      gap: calc(6px * var(--u));
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+    }
+    .eyes i {
+      display: block;
+      width: calc(3px * var(--u));
+      height: calc(6px * var(--u));
+      border-radius: 50%;
+      background: #2b2530;
+      animation: pb-blink 5s infinite;
+    }
+    [data-mode='dark'] .eyes i { background: #f6efe2; }
+    @keyframes pb-blink {
+      0%, 46%, 50%, 100% { transform: scaleY(1); }
+      48% { transform: scaleY(0.1); }
+    }
+
+    /* Bottom controls and caption */
+    .prompt-caption {
+      text-align: center;
+      height: calc(120px * var(--u));
+      padding-top: calc(8px * var(--u));
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      z-index: 5;
+    }
+    .prompt-thoughts {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: calc(8px * var(--u));
+      margin-bottom: calc(10px * var(--u));
+    }
+    .thought-btn {
+      display: inline-flex;
+      align-items: center;
+      height: calc(32px * var(--u));
+      padding: 0 calc(14px * var(--u));
+      font-size: calc(12px * var(--u));
+      font-weight: 500;
+      color: var(--v-text);
+      background: var(--field-glass);
+      border: 1px solid var(--field-edge);
+      border-radius: 999px;
+      cursor: pointer;
+      box-shadow: inset 0 1px 0 #ffffff55;
+      transition: all 0.2s ease;
+    }
+    .thought-btn:hover {
+      background: color-mix(in srgb, var(--v-paper) 86%, transparent);
+      transform: translateY(-1px);
+      border-color: var(--v-brand);
+    }
+
+    .cue-text {
+      font-size: calc(13px * var(--u));
+      line-height: 1.5;
+      color: var(--v-text-2);
+      margin: 0;
+      min-height: 24px;
+      transition: opacity 0.3s ease;
+    }
+
+    .enter-invitation {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 6px;
+      font-size: calc(11px * var(--u));
+      color: var(--v-text);
+      background: transparent;
+      border: none;
+      cursor: pointer;
+    }
+    .enter-invitation kbd {
+      font: calc(10px * var(--u)) var(--font-text);
+      padding: 4px 8px;
+      border: 1px solid color-mix(in srgb, var(--v-text) 24%, transparent);
+      border-radius: 6px;
+    }
+
+    .lifecycle-progress {
+      display: flex;
+      gap: calc(8px * var(--u));
+      justify-content: center;
+      padding: calc(10px * var(--u)) 0;
+    }
+    .lifecycle-progress span {
+      width: calc(6px * var(--u));
+      height: calc(6px * var(--u));
+      border-radius: 999px;
+      background: var(--v-text);
+      opacity: 0.18;
+      transition: all 0.3s ease;
+    }
+    .lifecycle-progress span.active {
+      width: calc(24px * var(--u));
+      background: var(--v-brand);
+      opacity: 0.85;
+    }
+    .lifecycle-progress span.done {
+      background: var(--v-olive);
+      opacity: 0.5;
+    }
+
+    .bond-bottom {
+      position: absolute;
+      z-index: 8;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: calc(80px * var(--u));
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 max(32px, 5%);
+    }
+    .bond-motion {
+      display: flex;
+      align-items: center;
+      gap: calc(8px * var(--u));
+    }
+    .ctrl-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: calc(38px * var(--u));
+      padding: 0 calc(14px * var(--u));
+      border-radius: 999px;
+      border: 1px solid color-mix(in srgb, var(--v-text) 16%, transparent);
+      background: var(--field-glass);
+      color: var(--v-text);
+      font-size: calc(13px * var(--u));
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .ctrl-btn:hover {
+      background: color-mix(in srgb, var(--v-paper) 90%, transparent);
+    }
+  </style>
+</head>
+<body class='h-dvh min-h-[560px] w-full'>
+  <div class='bond-scene' id='bondScene'>
+    <div class='bond-background' id='bondBg' aria-hidden='true'></div>
+    <canvas id='membraneCanvas' class='prompt-membrane'></canvas>
+
+    <!-- Floating Stage layer with memories & creatures -->
+    <div class='stage-layer' id='stageLayer' aria-hidden='true'></div>
+
+    <!-- Main interactive Story -->
+    <div class='prompt-story' id='promptStory' data-bonded='false'>
+      <div class='prompt-title'>
+        <h1 class='prompt-headline' id='headline'>
+          <span class='headline-one'>Every prompt.</span>
+          <span class='headline-two'>A little more alive.</span>
+        </h1>
+      </div>
+
+      <div class='prompt-theatre' role='group' aria-label='An illustrative prompt lifecycle'>
+        <!-- The Chat Conversation Panel -->
+        <div class='chat-panel' id='chatPanel' data-open='false'>
+          <div class='chat-sent'>
+            <span class='chat-bubble-me' id='chatSentText'>Plan our next launch.</span>
+          </div>
+          <ul class='chat-work'>
+            <li class='chat-row' id='rowRecall' data-tone='memory'>
+              <span class='chat-row-glyph'><i data-lucide='brain' stroke-width='2.5' class='w-3 h-3'></i></span>
+              <span id='textRecall'>Recalled <b>team decisions</b> and <b>last launch notes</b> from memory.</span>
+            </li>
+            <li class='chat-row' id='rowPrepare' data-tone='prepare'>
+              <span class='chat-row-glyph'><i data-lucide='sparkles' stroke-width='2.5' class='w-3 h-3'></i></span>
+              <span id='textPrepare'>Wove in <b>instructions.md</b> and the <b>launch skill</b>, held close.</span>
+            </li>
+            <li class='chat-row' id='rowReach' data-tone='reach'>
+              <span class='chat-row-glyph'><i data-lucide='users' stroke-width='2.5' class='w-3 h-3'></i></span>
+              <span id='textReach'>Handed the timeline to <b>Mira</b>; <b>date checker</b> is checking the dates.</span>
+            </li>
+          </ul>
+          <div class='chat-reply' id='rowReply'>
+            <div class='chat-bubble-reply'>
+              <p id='replyText' class='m-0'></p>
+            </div>
+          </div>
+          <ul class='chat-work mt-1'>
+            <li class='chat-row' id='rowKeep' data-tone='kept'>
+              <span class='chat-row-glyph'><i data-lucide='bookmark' stroke-width='2.5' class='w-3 h-3'></i></span>
+              <span id='textKeep'>Kept <b>launch plan v1</b> in memory and wrote <b>Launch timeline</b>.</span>
+            </li>
+            <li class='chat-row' id='rowNotice' data-tone='automation'>
+              <span class='chat-row-glyph'><i data-lucide='zap' stroke-width='2.5' class='w-3 h-3'></i></span>
+              <span id='textNotice' class='flex items-center gap-2 flex-wrap'>
+                <span>You plan a launch like this every quarter.</span>
+                <button class='bud-button' id='btnAutomation'>Plan the next one automatically?</button>
+              </span>
+            </li>
+          </ul>
+        </div>
+
+        <!-- The Living Prompt capsule -->
+        <form class='living-prompt' id='promptForm'>
+          <span class='prompt-prefix' aria-hidden='true'>›</span>
+          <input class='prompt-input' id='promptInput' aria-label='Your prompt' placeholder='Type a thought…' autocomplete='off' />
+          <button type='submit' class='prompt-send' id='btnSubmit' aria-label='Start the bond'>
+            <i data-lucide='arrow-right' stroke-width='2.5' class='w-4 h-4'></i>
+          </button>
+        </form>
+      </div>
+
+      <!-- Caption & Suggestion Chips -->
+      <div class='prompt-caption'>
+        <div class='prompt-thoughts' id='thoughtChips'>
+          <button class='thought-btn' data-prompt='Plan our next launch.'>Plan our next launch.</button>
+          <button class='thought-btn' data-prompt='Draft the release notes.'>Draft the release notes.</button>
+          <button class='thought-btn' data-prompt='Summarize this week for the team.'>Summarize this week for the team.</button>
+        </div>
+        <p class='cue-text' id='cueText'>A small thought. A little curiosity.</p>
+        <button class='enter-invitation' id='btnEnterHint'>Press <kbd>Enter ↵</kbd></button>
+        <div class='lifecycle-progress hidden' id='progressDots'></div>
+      </div>
+    </div>
+
+    <!-- Bottom scene bar -->
+    <div class='bond-bottom' role='group' aria-label='Scene controls'>
+      <div class='bond-motion'>
+        <button class='ctrl-btn' id='btnReplay'>
+          <i data-lucide='play' stroke-width='2.5' class='w-3.5 h-3.5 text-primary'></i>
+          <span>Replay</span>
+        </button>
+        <button class='ctrl-btn' id='btnPause' aria-label='Pause motion'>
+          <i data-lucide='pause' stroke-width='2.5' class='w-3.5 h-3.5'></i>
+        </button>
+      </div>
+      <button class='ctrl-btn' id='btnTheme' role='switch' aria-label='Toggle appearance'>
+        <i data-lucide='sun' stroke-width='2.5' class='w-4 h-4' id='themeIcon'></i>
+        <span id='themeLabel'>Light</span>
+      </button>
+    </div>
+  </div>
+
+  <script>
+    // Stories data
+    const stories = [
+      {
+        prompt: 'Plan our next launch.',
+        recalled: 'Recalled <b>team decisions</b> and <b>last launch notes</b> from memory.',
+        woven: 'Wove in <b>instructions.md</b> and the <b>launch skill</b>, held close.',
+        reach: 'Handed the timeline to <b>Mira</b>; <b>date checker</b> is checking the dates.',
+        reply: 'Here’s the plan: three milestones, with the dates checked against the last launch. I recalled what the team decided, and Mira has the timeline.',
+        kept: 'Kept <b>launch plan v1</b> in memory and wrote <b>Launch timeline</b>.',
+        notice: 'You plan a launch like this every quarter.',
+        automation: 'Plan the next one automatically?'
+      },
+      {
+        prompt: 'Draft the release notes.',
+        recalled: 'Recalled <b>launch plan v1</b> and <b>changelog</b> from memory.',
+        woven: 'Wove in <b>voice notes</b> and the <b>release-notes skill</b>, held close.',
+        reach: 'Sent the draft to <b>Arun</b>; <b>diff collector</b> is collecting the diffs.',
+        reply: 'Release notes drafted in your voice, from all 34 commits. Arun is reviewing the wording, and two fixes were verified.',
+        kept: 'Kept <b>release notes v1</b> in memory and wrote <b>Release notes draft</b>.',
+        notice: 'Every release ends with notes like these.',
+        automation: 'Draft them on every release?'
+      },
+      {
+        prompt: 'Summarize this week for the team.',
+        recalled: 'Recalled <b>release notes v1</b> and <b>this week’s threads</b> from memory.',
+        woven: 'Wove in <b>instructions.md</b> and the <b>summary skill</b>, held close.',
+        reach: 'Asked <b>Jules</b> for the numbers; <b>board reader</b> is reading the board.',
+        reply: 'This week: two launches shipped, one incident closed, seven threads resolved. Jules added numbers and open items are synced.',
+        kept: 'Kept <b>weekly summary</b> in memory and wrote <b>Week in review</b>.',
+        notice: 'Every Friday, a summary for the team.',
+        automation: 'Send it every Friday?'
+      }
+    ];
+
+    const beats = [
+      'A small thought. A little curiosity.',
+      'Bonded. Your prompt lives inside now.',
+      'Sent. The whole conversation is alive.',
+      'The right memories find their way back.',
+      'Your way of working, woven in.',
+      'The task reaches your teammates and agents.',
+      'A response forms. A second look checks it.',
+      'The useful part stays with you.',
+      'A familiar rhythm. A future automation?',
+      'One prompt ends. The next starts wiser.'
+    ];
+
+    const things = [
+      { kind: 'memory', title: 'team decisions', sub: '12 notes', icon: 'brain', x: 0.14, y: 0.28 },
+      { kind: 'teammate', title: 'Mira', sub: 'MK', icon: 'users', x: 0.84, y: 0.22, initials: 'MK' },
+      { kind: 'memory', title: 'last launch notes', sub: 'kept 3w ago', icon: 'brain', x: 0.12, y: 0.68 },
+      { kind: 'file', title: 'instructions.md', sub: 'how you work', icon: 'file', x: 0.88, y: 0.44 },
+      { kind: 'skill', title: 'launch skill', sub: 'plans launch', icon: 'sparkles', x: 0.18, y: 0.48 },
+      { kind: 'subagent', title: 'date checker', sub: 'checks dates', icon: 'bot', x: 0.82, y: 0.72 },
+      { kind: 'teammate', title: 'Arun', sub: 'AR', icon: 'users', x: 0.10, y: 0.84, initials: 'AR' },
+      { kind: 'report', title: 'Launch timeline', sub: '3 milestones', icon: 'file-text', x: 0.90, y: 0.88 }
+    ];
+
+    // Canvas & WebGL / 2D fluid simulation setup
+    const canvas = document.getElementById('membraneCanvas');
+    const ctx = canvas.getContext('2d');
+    let width = window.innerWidth;
+    let height = window.innerHeight;
+    let dpr = window.devicePixelRatio || 1;
+    let isPaused = false;
+    let currentBeat = 0;
+    let currentStoryIdx = 0;
+    let beatTimer = null;
+
+    function resize() {
+      width = window.innerWidth;
+      height = window.innerHeight;
+      dpr = window.devicePixelRatio || 1;
+      canvas.width = width * dpr;
+      canvas.height = height * dpr;
+      canvas.style.width = width + 'px';
+      canvas.style.height = height + 'px';
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    // Fluid creatures
+    const organisms = [
+      { x: width * 0.35, y: height * 0.48, vx: 0.4, vy: -0.2, r: 38, tone: '#F0A4CC' },
+      { x: width * 0.65, y: height * 0.48, vx: -0.3, vy: 0.3, r: 34, tone: '#95BAE8' },
+      { x: width * 0.42, y: height * 0.38, vx: 0.2, vy: 0.4, r: 24, tone: '#A8BC75' },
+      { x: width * 0.58, y: height * 0.38, vx: -0.2, vy: -0.3, r: 22, tone: '#F1D369' },
+      { x: width * 0.48, y: height * 0.56, vx: 0.1, vy: 0.2, r: 26, tone: '#d693b7' }
+    ];
+
+    // Render floating membrane loops
+    let time = 0;
+    function renderMembrane() {
+      if (!isPaused) time += 0.02;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.save();
+      ctx.scale(dpr, dpr);
+
+      const bonded = currentBeat > 0;
+      const promptRect = document.getElementById('promptForm').getBoundingClientRect();
+      const targetLX = bonded ? promptRect.left + 16 : width * 0.36;
+      const targetRX = bonded ? promptRect.right - 16 : width * 0.64;
+      const targetY = bonded ? promptRect.top + promptRect.height / 2 : height * 0.5;
+
+      // Draw soft organic connecting strands when bonded
+      if (bonded) {
+        ctx.beginPath();
+        ctx.moveTo(targetLX, targetY);
+        const cp1x = (targetLX + targetRX) / 2;
+        const cp1y = targetY + Math.sin(time * 2) * 12;
+        ctx.quadraticCurveTo(cp1x, cp1y, targetRX, targetY);
+        ctx.lineWidth = 42 + Math.sin(time * 3) * 4;
+        ctx.strokeStyle = document.documentElement.dataset.mode === 'dark' ? 'rgba(168, 188, 117, 0.25)' : 'rgba(240, 164, 204, 0.45)';
+        ctx.lineCap = 'round';
+        ctx.stroke();
+      }
+
+      // Draw organisms
+      organisms.forEach((org, i) => {
+        if (!bonded) {
+          org.x += org.vx;
+          org.y += org.vy;
+          if (org.x < width * 0.2 || org.x > width * 0.8) org.vx *= -1;
+          if (org.y < height * 0.25 || org.y > height * 0.75) org.vy *= -1;
+        } else {
+          const destX = i % 2 === 0 ? targetLX : targetRX;
+          org.x += (destX - org.x) * 0.06;
+          org.y += (targetY - org.y) * 0.06;
+        }
+
+        const wobble = Math.sin(time * 2 + i) * 3;
+        ctx.beginPath();
+        ctx.arc(org.x, org.y, org.r + wobble, 0, Math.PI * 2);
+        ctx.fillStyle = org.tone;
+        ctx.globalAlpha = document.documentElement.dataset.mode === 'dark' ? 0.35 : 0.45;
+        ctx.fill();
+      });
+
+      ctx.globalAlpha = 1.0;
+      ctx.restore();
+      requestAnimationFrame(renderMembrane);
+    }
+    requestAnimationFrame(renderMembrane);
+
+    // Populate environmental floating items
+    const stageLayer = document.getElementById('stageLayer');
+    things.forEach((th, i) => {
+      const el = document.createElement('div');
+      el.className = 'thing';
+      el.dataset.kind = th.kind;
+      el.style.left = `${th.x * 100}%`;
+      el.style.top = `${th.y * 100}%`;
+      el.style.animationDelay = `${i * -1.2}s`;
+      el.innerHTML = `
+        <div class='thing-shape'>
+          ${th.initials ? `<b>${th.initials}</b>` : `<i data-lucide='${th.icon}' stroke-width='2.5' class='w-4 h-4'></i>`}
+        </div>
+        <div class='thing-label'>
+          <em>${th.kind}</em>
+          <b>${th.title}</b>
+          <small>${th.sub}</small>
+        </div>
+      `;
+      stageLayer.appendChild(el);
+    });
+
+    // Populate Progress Dots
+    const progressContainer = document.getElementById('progressDots');
+    beats.forEach((b, i) => {
+      const dot = document.createElement('span');
+      dot.id = `dot-${i}`;
+      dot.title = b;
+      progressContainer.appendChild(dot);
+    });
+
+    // DOM Elements
+    const promptStory = document.getElementById('promptStory');
+    const chatPanel = document.getElementById('chatPanel');
+    const promptInput = document.getElementById('promptInput');
+    const promptForm = document.getElementById('promptForm');
+    const cueText = document.getElementById('cueText');
+    const btnEnterHint = document.getElementById('btnEnterHint');
+    const chatSentText = document.getElementById('chatSentText');
+    const rowRecall = document.getElementById('rowRecall');
+    const rowPrepare = document.getElementById('rowPrepare');
+    const rowReach = document.getElementById('rowReach');
+    const rowReply = document.getElementById('rowReply');
+    const replyText = document.getElementById('replyText');
+    const rowKeep = document.getElementById('rowKeep');
+    const rowNotice = document.getElementById('rowNotice');
+    const textRecall = document.getElementById('textRecall');
+    const textPrepare = document.getElementById('textPrepare');
+    const textReach = document.getElementById('textReach');
+    const textKeep = document.getElementById('textKeep');
+    const textNotice = document.getElementById('textNotice');
+    const btnAutomation = document.getElementById('btnAutomation');
+    const thoughtChips = document.getElementById('thoughtChips');
+
+    function updateStoryContent(story) {
+      chatSentText.textContent = story.prompt;
+      textRecall.innerHTML = story.recalled;
+      textPrepare.innerHTML = story.woven;
+      textReach.innerHTML = story.reach;
+      replyText.textContent = story.reply;
+      textKeep.innerHTML = story.kept;
+      btnAutomation.textContent = story.automation;
+    }
+
+    function setBeat(b) {
+      currentBeat = b;
+      cueText.textContent = beats[b];
+      promptStory.dataset.beat = b;
+      promptStory.dataset.bonded = b > 0 ? 'true' : 'false';
+
+      // Progress dots
+      if (b === 0) {
+        progressContainer.classList.add('hidden');
+        btnEnterHint.classList.remove('hidden');
+        thoughtChips.classList.remove('hidden');
+        chatPanel.dataset.open = 'false';
+        rowRecall.dataset.visible = 'false';
+        rowPrepare.dataset.visible = 'false';
+        rowReach.dataset.visible = 'false';
+        rowReply.dataset.visible = 'false';
+        rowKeep.dataset.visible = 'false';
+        rowNotice.dataset.visible = 'false';
+      } else {
+        progressContainer.classList.remove('hidden');
+        btnEnterHint.classList.add('hidden');
+        thoughtChips.classList.add('hidden');
+        chatPanel.dataset.open = 'true';
+      }
+
+      beats.forEach((_, i) => {
+        const dot = document.getElementById(`dot-${i}`);
+        if (dot) {
+          dot.className = i === b ? 'active' : i < b ? 'done' : '';
+        }
+      });
+
+      if (b >= 3) rowRecall.dataset.visible = 'true';
+      if (b >= 4) rowPrepare.dataset.visible = 'true';
+      if (b >= 5) rowReach.dataset.visible = 'true';
+      if (b >= 6) rowReply.dataset.visible = 'true';
+      if (b >= 7) rowKeep.dataset.visible = 'true';
+      if (b >= 8) rowNotice.dataset.visible = 'true';
+    }
+
+    function playCycle() {
+      if (beatTimer) clearTimeout(beatTimer);
+      if (currentBeat < beats.length - 1) {
+        setBeat(currentBeat + 1);
+        beatTimer = setTimeout(playCycle, 2400);
+      }
+    }
+
+    function startStory(promptStr) {
+      const match = stories.findIndex(s => s.prompt.toLowerCase() === promptStr.toLowerCase());
+      currentStoryIdx = match >= 0 ? match : 0;
+      const s = stories[currentStoryIdx];
+      updateStoryContent(s);
+      promptInput.value = '';
+      setBeat(1);
+      beatTimer = setTimeout(playCycle, 1600);
+    }
+
+    promptForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const val = promptInput.value.trim() || 'Plan our next launch.';
+      startStory(val);
+    });
+
+    btnEnterHint.addEventListener('click', () => {
+      startStory('Plan our next launch.');
+    });
+
+    document.querySelectorAll('.thought-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        startStory(btn.dataset.prompt);
+      });
+    });
+
+    btnAutomation.addEventListener('click', () => {
+      btnAutomation.textContent = 'Automation saved ✓';
+      btnAutomation.disabled = true;
+    });
+
+    // Bottom bar controls
+    const btnReplay = document.getElementById('btnReplay');
+    const btnPause = document.getElementById('btnPause');
+    const btnTheme = document.getElementById('btnTheme');
+    const themeIcon = document.getElementById('themeIcon');
+    const themeLabel = document.getElementById('themeLabel');
+
+    btnReplay.addEventListener('click', () => {
+      if (beatTimer) clearTimeout(beatTimer);
+      setBeat(0);
+      btnAutomation.disabled = false;
+    });
+
+    btnPause.addEventListener('click', () => {
+      isPaused = !isPaused;
+      if (isPaused && beatTimer) clearTimeout(beatTimer);
+      if (!isPaused && currentBeat > 0 && currentBeat < beats.length - 1) playCycle();
+      btnPause.innerHTML = isPaused 
+        ? `<i data-lucide='play' stroke-width='2.5' class='w-3.5 h-3.5'></i>` 
+        : `<i data-lucide='pause' stroke-width='2.5' class='w-3.5 h-3.5'></i>`;
+      lucide.createIcons();
+    });
+
+    btnTheme.addEventListener('click', () => {
+      const isDark = document.documentElement.dataset.mode === 'dark';
+      const nextMode = isDark ? 'light' : 'dark';
+      document.documentElement.dataset.mode = nextMode;
+      if (nextMode === 'dark') {
+        document.documentElement.classList.add('dark');
+        themeIcon.setAttribute('data-lucide', 'moon');
+        themeLabel.textContent = 'Dark';
+      } else {
+        document.documentElement.classList.remove('dark');
+        themeIcon.setAttribute('data-lucide', 'sun');
+        themeLabel.textContent = 'Light';
+      }
+      lucide.createIcons();
+    });
+
+    // Interactive mouse proximity for headline
+    const headline = document.getElementById('headline');
+    window.addEventListener('pointermove', (e) => {
+      const rect = headline.getBoundingClientRect();
+      const center = { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
+      const dist = Math.hypot(e.clientX - center.x, e.clientY - center.y);
+      const weight = Math.max(300, Math.min(800, 750 - dist * 0.7));
+      headline.style.fontVariationSettings = `"wght" ${Math.round(weight)}`;
+    });
+
+    // Initial setup
+    updateStoryContent(stories[0]);
+    setBeat(0);
+    lucide.createIcons();
+  </script>
+</body>
+</html>
