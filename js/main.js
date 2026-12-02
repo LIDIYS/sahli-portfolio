@@ -339,7 +339,7 @@
       const visibleSlots = slots.filter((s) => !s.classList.contains('is-hidden'));
       visibleSlots.forEach((slot, idx) => slot.style.setProperty('--card-index', String(idx)));
 
-      if (window.innerWidth < 900 || prefersReducedMotion || visibleSlots.length <= 1) {
+      if (prefersReducedMotion || visibleSlots.length <= 1) {
         slots.forEach((slot) => {
           const card = slot.querySelector('[data-card]');
           if (card) card.style.transform = '';
@@ -351,11 +351,12 @@
       const scrollable = Math.max(deck.offsetHeight - window.innerHeight, 1);
       const progress = Math.min(Math.max(-rect.top / scrollable, 0), 1);
       const total = visibleSlots.length;
+      const scaleStep = window.innerWidth < 900 ? 0.025 : 0.03;
 
       visibleSlots.forEach((slot, i) => {
         const card = slot.querySelector('[data-card]');
         if (!card) return;
-        const targetScale = 1 - (total - 1 - i) * 0.03;
+        const targetScale = 1 - (total - 1 - i) * scaleStep;
         const start = i / total;
         const localP = Math.min(Math.max((progress - start) / Math.max(1 - start, 0.001), 0), 1);
         const scale = 1 - (1 - targetScale) * localP;

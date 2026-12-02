@@ -1243,13 +1243,17 @@ blockquote {
   margin-inline: auto;
   display: flex;
   flex-direction: column;
-  gap: 2rem;
+  gap: 0;
+  padding-bottom: clamp(3rem, 7vh, 5rem);
 }
 
 .ux-stack-slot {
   display: flex;
   justify-content: center;
   align-items: flex-start;
+  min-height: 68svh;
+  position: sticky;
+  top: 4.75rem;
 }
 
 .ux-stack-slot.is-hidden {
@@ -1258,6 +1262,7 @@ blockquote {
 
 .ux-stack-card {
   position: relative;
+  top: calc(var(--card-index, 0) * 14px);
   width: 100%;
   border-radius: clamp(32px, 4.2vw, 54px);
   background: var(--surface-forest);
@@ -1448,13 +1453,11 @@ blockquote {
 
 @media (min-width: 900px) {
   .ux-stack-deck {
-    gap: 0;
     padding-bottom: clamp(4rem, 9vh, 7rem);
   }
 
   .ux-stack-slot {
     min-height: 82vh;
-    position: sticky;
     top: 5.25rem;
   }
 
@@ -2470,6 +2473,29 @@ blockquote {
   }
 }
 
+@media (max-width: 899px) {
+  .ux-bento {
+    display: block;
+  }
+
+  .ux-bento__left {
+    display: none;
+  }
+
+  .ux-bento__right {
+    flex: none;
+    width: 100%;
+  }
+
+  .ux-bento__tile--hero {
+    position: relative;
+    inset: auto;
+    aspect-ratio: 16 / 10;
+    height: auto;
+    border-radius: 18px;
+  }
+}
+
 @media (max-width: 768px) {
   .hero-bottom-bar {
     grid-template-columns: 1fr;
@@ -2484,34 +2510,19 @@ blockquote {
     display: none;
   }
 
-  .ux-bento {
-    flex-direction: column-reverse;
-    gap: 0.85rem;
+  .ux-stack-card {
+    padding: 1.15rem;
+    border-radius: 26px;
   }
 
-  .ux-bento__left {
-    flex: none;
-    width: 100%;
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.85rem;
+  .ux-stack-card__header {
+    gap: 0.75rem 1rem;
+    margin-bottom: 1rem;
   }
 
-  .ux-bento__tile--sm,
-  .ux-bento__tile--md {
-    height: 145px;
-  }
-
-  .ux-bento__right {
-    flex: none;
-    width: 100%;
-  }
-
-  .ux-bento__tile--hero {
-    position: relative;
-    inset: auto;
-    aspect-ratio: 16 / 10;
-    height: auto;
+  .ux-live-btn {
+    padding: 0.56rem 1.15rem;
+    font-size: 0.74rem;
   }
 
   .section-display .heading-accent,
