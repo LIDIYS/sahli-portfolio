@@ -179,12 +179,24 @@
 
     const renderTile = (item) => `
       <div class="tech-tile">
-        <img class="tech-tile__logo" src="${item.logo}" alt="${item.name} logo" loading="lazy" />
+        <img class="tech-tile__logo" src="${item.logo}" alt="${item.name} logo" width="54" height="54" loading="lazy" decoding="async" />
         <span class="tech-tile__name">${item.name}</span>
       </div>`;
 
-    row1El.innerHTML = [...row1Items, ...row1Items, ...row1Items].map(renderTile).join('');
-    row2El.innerHTML = [...row2Items, ...row2Items, ...row2Items].map(renderTile).join('');
+    row1El.innerHTML = [...row1Items, ...row1Items].map(renderTile).join('');
+    row2El.innerHTML = [...row2Items, ...row2Items].map(renderTile).join('');
+
+    const section = row1El.closest('.marquee-section');
+    if (section && 'IntersectionObserver' in window) {
+      const observer = new IntersectionObserver(
+        (entries) => {
+          const visible = entries.some((e) => e.isIntersecting);
+          section.classList.toggle('is-offscreen', !visible);
+        },
+        { rootMargin: '120px 0px' }
+      );
+      observer.observe(section);
+    }
   }
 
   /* ------------------------------------------------------------------------
@@ -216,9 +228,13 @@
     target.appendChild(frag);
     if (prefersReducedMotion) return;
 
+    let isVisible = true;
+    let lastRevealedCount = -1;
     let ticking = false;
+
     const update = () => {
       ticking = false;
+      if (!isVisible) return;
       const rect = target.getBoundingClientRect();
       const vh = window.innerHeight;
       const start = vh * 0.92;
@@ -226,20 +242,44 @@
       const raw = (start - rect.top) / Math.max(start - end, 1);
       const progress = Math.min(Math.max(raw, 0.2), 1);
       const revealedCount = Math.floor(chars.length * progress);
+      if (revealedCount === lastRevealedCount) return;
 
-      chars.forEach((c, idx) => {
-        c.style.opacity = idx <= revealedCount ? '1' : '0.58';
-      });
+      if (lastRevealedCount === -1) {
+        chars.forEach((c, idx) => {
+          c.style.opacity = idx <= revealedCount ? '1' : '0.58';
+        });
+      } else if (revealedCount > lastRevealedCount) {
+        for (let i = Math.max(0, lastRevealedCount + 1); i <= Math.min(revealedCount, chars.length - 1); i++) {
+          chars[i].style.opacity = '1';
+        }
+      } else {
+        for (let i = Math.max(0, revealedCount + 1); i <= Math.min(lastRevealedCount, chars.length - 1); i++) {
+          chars[i].style.opacity = '0.58';
+        }
+      }
+      lastRevealedCount = revealedCount;
     };
 
     const onScroll = () => {
-      if (!ticking) {
-        ticking = true;
-        window.requestAnimationFrame(update);
-      }
+      if (!isVisible || ticking) return;
+      ticking = true;
+      window.requestAnimationFrame(update);
     };
 
-    update();
+    if ('IntersectionObserver' in window) {
+      isVisible = false;
+      const observer = new IntersectionObserver(
+        (entries) => {
+          isVisible = entries.some((e) => e.isIntersecting);
+          if (isVisible) onScroll();
+        },
+        { rootMargin: '160px 0px' }
+      );
+      observer.observe(target);
+    } else {
+      update();
+    }
+
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onScroll, { passive: true });
   }
@@ -364,20 +404,35 @@
       });
     };
 
+    let isDeckVisible = true;
     let ticking = false;
     const onScroll = () => {
-      if (!ticking) {
-        ticking = true;
-        window.requestAnimationFrame(() => {
-          ticking = false;
-          updateStackScale();
-        });
-      }
+      if (!isDeckVisible || ticking) return;
+      ticking = true;
+      window.requestAnimationFrame(() => {
+        ticking = false;
+        updateStackScale();
+      });
     };
 
-    updateStackScale();
+    if ('IntersectionObserver' in window) {
+      isDeckVisible = false;
+      const deckObserver = new IntersectionObserver(
+        (entries) => {
+          isDeckVisible = entries.some((e) => e.isIntersecting);
+          if (isDeckVisible) onScroll();
+        },
+        { rootMargin: '220px 0px' }
+      );
+      deckObserver.observe(deck);
+    } else {
+      updateStackScale();
+    }
+
     window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll, { passive: true });
+    window.addEventListener('resize', () => {
+      if (isDeckVisible) onScroll();
+    }, { passive: true });
 
     filterBtns.forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -418,20 +473,33 @@
   }
 
   /* ------------------------------------------------------------------------
-     8. My Components Interactive Workbench (13 UI Components)
+     8. My Components Interactive Workbench (13 UI Components + Mobile Sheet)
      ------------------------------------------------------------------------ */
   function initComponentWorkbench() {
     const listEl = document.querySelector('[data-component-list]');
     const frameEl = document.getElementById('component-stage-frame');
     if (!listEl || !frameEl) return;
 
+    const sectionEl = document.getElementById('components');
     const titleEl = document.querySelector('[data-comp-title]');
     const catEl = document.querySelector('[data-comp-cat]');
     const descEl = document.querySelector('[data-comp-desc]');
     const openTabEl = document.querySelector('[data-comp-tab]');
     const reloadBtn = document.querySelector('[data-comp-reload]');
     const expandBtn = document.querySelector('[data-comp-expand]');
+    const loaderEl = document.querySelector('[data-comp-loader]');
     const filterBtns = [...document.querySelectorAll('[data-comp-filter]')];
+
+    const mobilePrevBtn = document.querySelector('[data-comp-prev]');
+    const mobileNextBtn = document.querySelector('[data-comp-next]');
+    const mobileFilterLabelEl = document.querySelector('[data-comp-mobile-filter-label]');
+
+    const sheetEl = document.getElementById('comp-bottom-sheet');
+    const sheetListEl = document.querySelector('[data-component-sheet-list]');
+    const sheetTotalEl = document.querySelector('[data-comp-sheet-total]');
+    const sheetOpenBtns = [...document.querySelectorAll('[data-comp-sheet-open]')];
+    const sheetCloseBtns = [...document.querySelectorAll('[data-comp-sheet-close]')];
+    let lastSheetTrigger = null;
 
     const COMPONENTS = [
       {
@@ -527,74 +595,217 @@
       },
     ];
 
+    const FILTER_LABELS = {
+      all: 'All',
+      controls: 'Controls',
+      data: 'Data',
+      motion: 'Motion',
+      buttons: 'Buttons',
+    };
+
     const pad = (n) => String(n).padStart(2, '0');
     let activeIdx = 0;
+    let activeGroup = 'all';
+    let hasActivatedStage = false;
+    let loadedSrc = '';
+    let loaderFallbackTimer = 0;
 
-    listEl.innerHTML = COMPONENTS.map(
-      (c, i) => `
-      <button type="button" class="component-item" data-comp-idx="${i}" data-comp-group="${c.group}" aria-pressed="${i === 0 ? 'true' : 'false'}">
-        <span class="component-item__left">
-          <span class="component-item__idx">${pad(i + 1)}</span>
-          <span class="component-item__name">${c.name}</span>
-        </span>
-        <span class="component-item__cat">${c.cat}</span>
-      </button>`
-    ).join('');
+    const renderListMarkup = () =>
+      COMPONENTS.map(
+        (c, i) => `
+        <button type="button" class="component-item" data-comp-idx="${i}" data-comp-group="${c.group}" aria-pressed="${i === 0 ? 'true' : 'false'}">
+          <span class="component-item__left">
+            <span class="component-item__idx">${pad(i + 1)}</span>
+            <span class="component-item__name">${c.name}</span>
+          </span>
+          <span class="component-item__cat">${c.cat}</span>
+        </button>`
+      ).join('');
 
-    const itemBtns = [...listEl.querySelectorAll('.component-item')];
+    listEl.innerHTML = renderListMarkup();
+    if (sheetListEl) {
+      sheetListEl.innerHTML = renderListMarkup();
+    }
 
-    const selectComponent = (idx) => {
+    const desktopBtns = [...listEl.querySelectorAll('.component-item')];
+    const sheetBtns = sheetListEl ? [...sheetListEl.querySelectorAll('.component-item')] : [];
+    const allItemBtns = [...desktopBtns, ...sheetBtns];
+
+    const getVisibleIndices = () =>
+      COMPONENTS.reduce((acc, c, i) => {
+        if (activeGroup === 'all' || c.group === activeGroup) acc.push(i);
+        return acc;
+      }, []);
+
+    const showLoader = () => {
+      if (!loaderEl) return;
+      window.clearTimeout(loaderFallbackTimer);
+      loaderEl.classList.remove('is-hidden');
+      loaderFallbackTimer = window.setTimeout(() => {
+        loaderEl.classList.add('is-hidden');
+      }, 2800);
+    };
+
+    const hideLoader = () => {
+      if (!loaderEl) return;
+      window.clearTimeout(loaderFallbackTimer);
+      loaderEl.classList.add('is-hidden');
+    };
+
+    frameEl.addEventListener('load', () => {
+      const current = frameEl.getAttribute('src') || '';
+      if (current && current !== 'about:blank') {
+        hideLoader();
+      }
+    });
+
+    const loadFrameNow = (src, forceReload = false) => {
+      if (!src) return;
+      hasActivatedStage = true;
+      if (!forceReload && loadedSrc === src) return;
+      loadedSrc = src;
+      showLoader();
+      if (forceReload) {
+        frameEl.src = 'about:blank';
+        window.requestAnimationFrame(() => {
+          frameEl.src = src;
+        });
+      } else {
+        frameEl.src = src;
+      }
+    };
+
+    const updateStageMeta = () => {
+      const comp = COMPONENTS[activeIdx];
+      if (!comp) return;
+      const visible = getVisibleIndices();
+      const pos = Math.max(visible.indexOf(activeIdx), 0) + 1;
+      if (catEl) catEl.textContent = `${pad(pos)} / ${pad(visible.length)} · ${comp.cat}`;
+      if (titleEl) titleEl.textContent = comp.name;
+      if (descEl) descEl.textContent = comp.desc;
+      if (openTabEl) openTabEl.href = comp.src;
+      const filterName = FILTER_LABELS[activeGroup] || 'All';
+      if (mobileFilterLabelEl) mobileFilterLabelEl.textContent = `${filterName} (${visible.length})`;
+      if (sheetTotalEl) sheetTotalEl.textContent = `(${visible.length})`;
+    };
+
+    const selectComponent = (idx, { loadFrame = true } = {}) => {
       const comp = COMPONENTS[idx];
       if (!comp) return;
       activeIdx = idx;
 
-      itemBtns.forEach((b, bi) => {
-        const on = bi === idx;
+      allItemBtns.forEach((b) => {
+        const on = Number(b.dataset.compIdx) === idx;
         b.classList.toggle('is-active', on);
         b.setAttribute('aria-pressed', String(on));
       });
 
-      if (titleEl) titleEl.textContent = comp.name;
-      if (catEl) catEl.textContent = `${pad(idx + 1)} ${comp.cat}`;
-      if (descEl) descEl.textContent = comp.desc;
-      if (openTabEl) openTabEl.href = comp.src;
-      frameEl.src = comp.src;
+      updateStageMeta();
+
+      if (loadFrame || hasActivatedStage) {
+        loadFrameNow(comp.src);
+      }
     };
 
-    itemBtns.forEach((btn) => {
-      btn.addEventListener('click', () => selectComponent(Number(btn.dataset.compIdx)));
+    const closeSheet = ({ restoreFocus = true } = {}) => {
+      if (!sheetEl || !sheetEl.classList.contains('is-open')) return;
+      sheetEl.classList.remove('is-open');
+      sheetEl.setAttribute('aria-hidden', 'true');
+      sheetOpenBtns.forEach((b) => b.setAttribute('aria-expanded', 'false'));
+      document.body.style.overflow = '';
+      if (restoreFocus && lastSheetTrigger && typeof lastSheetTrigger.focus === 'function') {
+        lastSheetTrigger.focus();
+      }
+    };
+
+    const openSheet = (trigger) => {
+      if (!sheetEl) return;
+      lastSheetTrigger = trigger || sheetOpenBtns[0] || null;
+      sheetEl.classList.add('is-open');
+      sheetEl.setAttribute('aria-hidden', 'false');
+      sheetOpenBtns.forEach((b) => b.setAttribute('aria-expanded', 'true'));
+      document.body.style.overflow = 'hidden';
+      const activeSheetBtn = sheetBtns[activeIdx];
+      if (activeSheetBtn) {
+        window.requestAnimationFrame(() => {
+          activeSheetBtn.scrollIntoView({ block: 'nearest' });
+        });
+      }
+    };
+
+    const applyFilter = (group) => {
+      activeGroup = group || 'all';
+      filterBtns.forEach((b) => {
+        const active = b.dataset.compFilter === activeGroup;
+        b.classList.toggle('is-active', active);
+        b.setAttribute('aria-pressed', String(active));
+      });
+
+      let firstVisible = -1;
+      allItemBtns.forEach((item) => {
+        const idx = Number(item.dataset.compIdx);
+        const match = activeGroup === 'all' || item.dataset.compGroup === activeGroup;
+        item.classList.toggle('is-hidden', !match);
+        if (match && firstVisible === -1) firstVisible = idx;
+      });
+
+      if (desktopBtns[activeIdx]?.classList.contains('is-hidden') && firstVisible !== -1) {
+        selectComponent(firstVisible, { loadFrame: hasActivatedStage });
+      } else {
+        updateStageMeta();
+      }
+    };
+
+    const stepComponent = (delta) => {
+      const visible = getVisibleIndices();
+      if (!visible.length) return;
+      const curPos = visible.indexOf(activeIdx);
+      const nextPos = curPos === -1 ? 0 : (curPos + delta + visible.length) % visible.length;
+      selectComponent(visible[nextPos], { loadFrame: true });
+    };
+
+    desktopBtns.forEach((btn) => {
+      btn.addEventListener('click', () => selectComponent(Number(btn.dataset.compIdx), { loadFrame: true }));
+    });
+
+    sheetBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        selectComponent(Number(btn.dataset.compIdx), { loadFrame: true });
+        closeSheet({ restoreFocus: true });
+      });
     });
 
     filterBtns.forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const group = btn.dataset.compFilter;
-        filterBtns.forEach((b) => {
-          const active = b === btn;
-          b.classList.toggle('is-active', active);
-          b.setAttribute('aria-pressed', String(active));
-        });
+      btn.addEventListener('click', () => applyFilter(btn.dataset.compFilter));
+    });
 
-        let firstVisible = -1;
-        itemBtns.forEach((item, idx) => {
-          const match = group === 'all' || item.dataset.compGroup === group;
-          item.classList.toggle('is-hidden', !match);
-          if (match && firstVisible === -1) firstVisible = idx;
-        });
+    if (mobilePrevBtn) {
+      mobilePrevBtn.addEventListener('click', () => stepComponent(-1));
+    }
 
-        if (itemBtns[activeIdx]?.classList.contains('is-hidden') && firstVisible !== -1) {
-          selectComponent(firstVisible);
-        }
-      });
+    if (mobileNextBtn) {
+      mobileNextBtn.addEventListener('click', () => stepComponent(1));
+    }
+
+    sheetOpenBtns.forEach((btn) => {
+      btn.addEventListener('click', () => openSheet(btn));
+    });
+
+    sheetCloseBtns.forEach((btn) => {
+      btn.addEventListener('click', () => closeSheet({ restoreFocus: true }));
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && sheetEl?.classList.contains('is-open')) {
+        closeSheet({ restoreFocus: true });
+      }
     });
 
     if (reloadBtn) {
       reloadBtn.addEventListener('click', () => {
         const src = COMPONENTS[activeIdx]?.src;
         if (!src) return;
-        frameEl.src = 'about:blank';
-        window.requestAnimationFrame(() => {
-          frameEl.src = src;
-        });
+        loadFrameNow(src, true);
       });
     }
 
@@ -611,7 +822,23 @@
       });
     }
 
-    selectComponent(0);
+    // Populate metadata without eagerly loading iframe on initial page load (protects Mobile LCP/TBT)
+    selectComponent(0, { loadFrame: false });
+
+    if (sectionEl && 'IntersectionObserver' in window) {
+      const stageObserver = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((e) => e.isIntersecting)) {
+            stageObserver.disconnect();
+            loadFrameNow(COMPONENTS[activeIdx]?.src);
+          }
+        },
+        { rootMargin: '320px 0px' }
+      );
+      stageObserver.observe(sectionEl);
+    } else {
+      loadFrameNow(COMPONENTS[0].src);
+    }
   }
 
   /* ------------------------------------------------------------------------

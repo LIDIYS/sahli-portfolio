@@ -45,6 +45,14 @@
       transition: margin 0.05s ease-out;
     }
   </style>
+  <style data-portfolio-scrollbar>
+    html, body { overflow-x: clip; }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #1b7bb3; }
+    ::-webkit-scrollbar-thumb { background: rgba(248, 250, 252, 0.52); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #eb2f33; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+  </style>
 </head>
 <body class='min-h-screen w-full flex items-center justify-center p-8 bg-[#faf7f2] text-[#18181b] select-none'>
   <div data-component-demo class='flex min-h-screen w-full items-center justify-center bg-[var(--bjork-bg)] p-8 text-[var(--bjork-text)]' style='background-image: radial-gradient(circle at 22% 24%, rgba(255,77,45,0.11), transparent 55%), radial-gradient(circle at 80% 78%, rgba(245,158,11,0.12), transparent 55%);'>

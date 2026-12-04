@@ -555,6 +555,14 @@
       .prompt-theatre { height: min(320px, 44vh); --field-w: min(520px, 92%); }
     }
   </style>
+  <style data-portfolio-scrollbar>
+    html, body { overflow-x: clip; }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #1b7bb3; }
+    ::-webkit-scrollbar-thumb { background: rgba(248, 250, 252, 0.52); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #eb2f33; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+  </style>
 </head>
 <body class='h-dvh min-h-[560px] w-full'>
   <div class='bond-scene' id='bondScene'>

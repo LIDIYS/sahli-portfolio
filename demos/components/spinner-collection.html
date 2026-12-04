@@ -179,6 +179,14 @@
       border-width: 0;
     }
   </style>
+  <style data-portfolio-scrollbar>
+    html, body { overflow-x: clip; }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #1b7bb3; }
+    ::-webkit-scrollbar-thumb { background: rgba(248, 250, 252, 0.52); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #eb2f33; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+  </style>
 </head>
 <body class='min-h-screen bg-[#F8FAFC] text-[#0F172A] flex items-center justify-center p-6 m-0' style='background-image: radial-gradient(circle at 18% 20%, rgba(56,189,248,0.12), transparent 50%), radial-gradient(circle at 82% 80%, rgba(244,63,94,0.1), transparent 50%);'>
   <div class='grid grid-cols-3 gap-4 max-w-[560px] w-full'>

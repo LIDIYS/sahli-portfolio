@@ -6,6 +6,10 @@
   <title>Time Ruler Component</title>
   <script src='https://cdn.tailwindcss.com'></script>
   <style>
+    html, body {
+      background-color: #F3F6FB;
+      overflow-x: clip;
+    }
     @keyframes tr-pop {
       from { opacity: 0; transform: scale(.92) translateY(-4px); }
       to { opacity: 1; transform: none; }
@@ -21,12 +25,20 @@
       scrollbar-width: none;
     }
   </style>
+  <style data-portfolio-scrollbar>
+    html, body { overflow-x: clip; }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #1b7bb3; }
+    ::-webkit-scrollbar-thumb { background: rgba(248, 250, 252, 0.52); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #eb2f33; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+  </style>
 </head>
 <body class='m-0 p-0 antialiased select-none font-[-apple-system,BlinkMacSystemFont,"SF_Pro_Text","SF_Pro_Display",Inter,"Segoe_UI",Roboto,sans-serif]'>
-  <div id='app-root' class='flex min-h-screen w-full flex-col items-center justify-center gap-10 px-4 py-16 transition-colors duration-300' style='background-color: #F3F6FB; background-image: radial-gradient(circle, rgba(37,99,235,.11) 0 1px, transparent 1.4px); background-size: 20px 13px; background-position: -6px -1px;'>
+  <div id='app-root' class='flex min-h-screen w-full flex-col items-center justify-center gap-6 sm:gap-7 overflow-x-clip px-4 py-5 sm:py-6 transition-colors duration-300' style='background-color: #F3F6FB; background-image: radial-gradient(circle, rgba(37,99,235,.11) 0 1px, transparent 1.4px); background-size: 20px 13px; background-position: -6px -1px;'>
 
     <!-- Segmented Scenario Control -->
-    <div role='tablist' class='relative grid h-8 rounded-[9px] p-[2px]' style='grid-template-columns: repeat(4, minmax(0, 1fr)); background: rgba(15,23,42,.08); border: 1px solid rgba(15,23,42,.06); width: 328px;'>
+    <div role='tablist' class='relative grid h-8 rounded-[9px] p-[2px]' style='grid-template-columns: repeat(4, minmax(0, 1fr)); background: rgba(15,23,42,.08); border: 1px solid rgba(15,23,42,.06); width: min(328px, 100%);'>
       <div id='segmented-thumb' class='absolute bottom-[2px] top-[2px] rounded-[7px] transition-transform duration-300' style='left: 2px; width: calc((100% - 4px) / 4); transform: translateX(0%); background: #FFFFFF; box-shadow: 0 2px 6px rgba(15,23,42,.12), 0 0 0 0.5px rgba(15,23,42,.05); transition-timing-function: cubic-bezier(.2,.9,.25,1);'></div>
       <button type='button' role='tab' data-scenario='default' class='segment-btn relative z-10 text-[13px] outline-none text-[#0F172A] font-semibold'>Default</button>
       <button type='button' role='tab' data-scenario='sleep' class='segment-btn relative z-10 text-[13px] outline-none text-[#0F172A] font-medium'>Sleep</button>
@@ -35,8 +47,9 @@
     </div>
 
     <!-- TimeRuler Container with Responsive Scale -->
-    <div class='flex w-full justify-center sm:scale-[1.25]'>
-      <div id='timeruler-card' class='relative w-full max-w-[380px] rounded-[20px] px-3.5 pb-3.5 pt-4 transition-all duration-300' style='background: #FFFFFF; box-shadow: 0 0 0 1px rgba(15,23,42,.07), 0 14px 36px rgba(15,23,42,.1); letter-spacing: -0.01em;'>
+    <div class='flex w-full justify-center'>
+      <div class='w-full max-w-[380px] sm:scale-[1.2] sm:my-3 origin-center'>
+      <div id='timeruler-card' class='relative w-full rounded-[20px] px-3.5 pb-3.5 pt-4 transition-all duration-300' style='background: #FFFFFF; box-shadow: 0 0 0 1px rgba(15,23,42,.07), 0 14px 36px rgba(15,23,42,.1); letter-spacing: -0.01em;'>
         
         <!-- Top Row: Start time, Ruler bar, End time -->
         <div class='flex items-center gap-2.5'>
@@ -99,10 +112,11 @@
           </span>
         </div>
       </div>
+      </div>
     </div>
 
     <!-- Scenario Hint Text -->
-    <p id='scenario-hint' class='m-0 max-w-[340px] text-center text-[13px] leading-[18px] sm:mt-4' style='color: #64748B;'>
+    <p id='scenario-hint' class='m-0 max-w-[340px] text-center text-[13px] leading-[18px] sm:mt-2' style='color: #64748B;'>
       Drag, scroll or use arrow keys. Tap the start time to change it. Try landing on 04:20.
     </p>
   </div>
