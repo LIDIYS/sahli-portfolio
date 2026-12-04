@@ -116,6 +116,28 @@ html {
   font-size: 16px;
 }
 
+html.is-modal-open {
+  overflow: hidden !important;
+  height: 100%;
+  overscroll-behavior: none;
+  scroll-behavior: auto !important;
+}
+
+html.is-modal-open body {
+  position: fixed;
+  top: calc(var(--lock-scroll-y, 0px) * -1);
+  left: 0;
+  right: 0;
+  width: 100%;
+  overflow: hidden !important;
+  overscroll-behavior: none;
+  padding-right: var(--scrollbar-comp, 0px);
+}
+
+html.is-modal-open .site-header {
+  padding-right: var(--scrollbar-comp, 0px);
+}
+
 body {
   margin: 0;
   background-color: var(--bg-meadow-base);
@@ -1705,9 +1727,9 @@ blockquote {
   gap: 0.38rem;
   padding: 0.44rem 0.82rem;
   border-radius: 999px;
-  border: 1px solid rgba(248, 250, 252, 0.2);
-  background: rgba(255, 255, 255, 0.08);
-  color: #e2e8f0;
+  border: 1px solid rgba(15, 37, 55, 0.15);
+  background: #ffffff;
+  color: var(--text-on-linen);
   font-family: var(--font-mono);
   font-size: 0.64rem;
   font-weight: 600;
@@ -1727,18 +1749,6 @@ blockquote {
 }
 
 .stage-mini-btn:hover {
-  background: var(--accent-primary);
-  border-color: var(--accent-primary);
-  color: #ffffff;
-}
-
-.component-stage .stage-mini-btn {
-  border-color: rgba(15, 37, 55, 0.15);
-  background: #ffffff;
-  color: var(--text-on-linen);
-}
-
-.component-stage .stage-mini-btn:hover {
   background: var(--accent-primary);
   border-color: var(--accent-primary);
   color: #ffffff;
@@ -1888,6 +1898,7 @@ blockquote {
   justify-content: center;
   pointer-events: none;
   visibility: hidden;
+  overscroll-behavior: contain;
   transition: visibility 0.28s var(--ease-soft);
 }
 
@@ -2682,9 +2693,10 @@ blockquote {
   align-items: center;
   justify-content: center;
   padding: clamp(0.75rem, 2vw, 1.5rem);
-  background: rgba(15, 37, 55, 0.88);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  background: rgba(15, 37, 55, 0.72);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  overscroll-behavior: contain;
 }
 
 .demo-modal.is-open {
@@ -2694,19 +2706,20 @@ blockquote {
 .demo-modal__shell {
   width: min(1320px, 96vw);
   height: min(90svh, 880px);
-  background: #0f2537;
-  border: 1px solid rgba(248, 250, 252, 0.18);
-  border-radius: var(--radius-panel);
-  box-shadow: var(--shadow-modal);
+  background: #ffffff;
+  border: 1px solid rgba(15, 37, 55, 0.14);
+  border-radius: 20px;
+  box-shadow: 0 30px 80px rgba(10, 30, 48, 0.34);
   display: flex;
   flex-direction: column;
   overflow: hidden;
+  color: var(--text-on-linen);
 }
 
 .demo-modal__toolbar {
   padding: 0.85rem 1.25rem;
-  background: #132c42;
-  border-bottom: 1px solid rgba(248, 250, 252, 0.14);
+  background: #ffffff;
+  border-bottom: 1px solid rgba(15, 37, 55, 0.1);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -2717,18 +2730,19 @@ blockquote {
 .demo-modal__kicker {
   display: block;
   font-family: var(--font-mono);
-  font-size: 0.6rem;
-  letter-spacing: 0.18em;
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: #5bc4ff;
+  color: var(--bg-meadow-base);
 }
 
 .demo-modal__title {
   font-family: var(--font-display);
-  font-size: clamp(1.1rem, 2vw, 1.45rem);
+  font-size: clamp(1.1rem, 2vw, 1.42rem);
   font-weight: 700;
   text-transform: uppercase;
-  color: #ffffff;
+  color: var(--text-on-linen);
   line-height: 1.15;
 }
 
@@ -2741,10 +2755,10 @@ blockquote {
 
 .demo-modal__viewports {
   display: inline-flex;
-  padding: 0.25rem;
+  padding: 0.22rem;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(248, 250, 252, 0.18);
+  background: #f1f5f9;
+  border: 1px solid rgba(15, 37, 55, 0.12);
   gap: 0.2rem;
 }
 
@@ -2753,13 +2767,18 @@ blockquote {
   border-radius: 999px;
   border: none;
   background: transparent;
-  color: #cbd5e1;
+  color: var(--text-on-linen-muted);
   font-family: var(--font-mono);
   font-size: 0.62rem;
+  font-weight: 600;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   cursor: pointer;
   transition: background-color 0.2s var(--ease-cinema), color 0.2s var(--ease-cinema);
+}
+
+.viewport-btn:hover {
+  color: var(--text-on-linen);
 }
 
 .viewport-btn.is-active {
@@ -2772,9 +2791,9 @@ blockquote {
   width: 36px;
   height: 36px;
   border-radius: 999px;
-  border: 1px solid rgba(248, 250, 252, 0.22);
-  background: rgba(255, 255, 255, 0.08);
-  color: #ffffff;
+  border: 1px solid rgba(15, 37, 55, 0.16);
+  background: #ffffff;
+  color: var(--text-on-linen);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -2790,8 +2809,8 @@ blockquote {
 
 .demo-modal__stage {
   flex: 1;
-  padding: clamp(0.75rem, 2vw, 1.25rem);
-  background: #0a1926;
+  padding: clamp(0.75rem, 2vw, 1.15rem);
+  background: #edf3f8;
   display: flex;
   justify-content: center;
   align-items: stretch;
@@ -2801,10 +2820,11 @@ blockquote {
 .demo-modal__frame-wrap {
   width: 100%;
   height: 100%;
-  border-radius: 10px;
+  border-radius: 12px;
   overflow: hidden;
-  border: 1px solid rgba(248, 250, 252, 0.14);
-  background: #f8fafc;
+  border: 1px solid rgba(15, 37, 55, 0.12);
+  box-shadow: 0 12px 32px rgba(15, 37, 55, 0.08);
+  background: #ffffff;
   transition: width 0.35s var(--ease-cinema);
 }
 
@@ -2897,20 +2917,20 @@ blockquote {
   }
 
   .component-stage .stage-mini-btn {
-    width: 32px;
-    height: 32px;
-    padding: 0;
-    border-color: rgba(15, 37, 55, 0.12);
-    background: #f8fafc;
-    color: var(--text-on-linen-muted);
+    padding: 0.34rem 0.72rem;
+    min-height: 30px;
+    border-color: rgba(15, 37, 55, 0.16);
+    background: #ffffff;
+    color: var(--text-on-linen);
+    font-size: 0.6rem;
   }
 
   .component-stage .stage-mini-btn svg {
-    width: 14px;
-    height: 14px;
+    width: 12px;
+    height: 12px;
   }
 
-  .component-stage .stage-mini-btn__label {
+  .component-stage .stage-mini-btn__label-ext {
     display: none;
   }
 

@@ -8,6 +8,60 @@
 
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  let scrollLockCount = 0;
+  let lockedScrollY = 0;
+
+  const onLockedWheel = (e) => {
+    const scrollArea = e.target && e.target.closest ? e.target.closest('.comp-sheet__list, .comp-sheet__filters') : null;
+    if (!scrollArea) {
+      e.preventDefault();
+      return;
+    }
+    if (scrollArea.classList.contains('comp-sheet__list')) {
+      const atTop = scrollArea.scrollTop <= 0 && e.deltaY < 0;
+      const atBottom = scrollArea.scrollTop + scrollArea.clientHeight >= scrollArea.scrollHeight - 1 && e.deltaY > 0;
+      if (atTop || atBottom) e.preventDefault();
+    }
+  };
+
+  const onLockedTouchMove = (e) => {
+    const scrollArea = e.target && e.target.closest ? e.target.closest('.comp-sheet__list, .comp-sheet__filters') : null;
+    if (!scrollArea) {
+      e.preventDefault();
+    }
+  };
+
+  const lockPageScroll = () => {
+    if (scrollLockCount === 0) {
+      lockedScrollY = window.scrollY || document.documentElement.scrollTop || 0;
+      const sbw = Math.max(0, window.innerWidth - document.documentElement.clientWidth);
+      document.documentElement.style.setProperty('--scrollbar-comp', `${sbw}px`);
+      document.documentElement.style.setProperty('--lock-scroll-y', `${lockedScrollY}px`);
+      document.documentElement.classList.add('is-modal-open');
+      window.addEventListener('wheel', onLockedWheel, { passive: false });
+      window.addEventListener('touchmove', onLockedTouchMove, { passive: false });
+    }
+    scrollLockCount += 1;
+  };
+
+  const unlockPageScroll = () => {
+    scrollLockCount = Math.max(0, scrollLockCount - 1);
+    if (scrollLockCount === 0) {
+      window.removeEventListener('wheel', onLockedWheel, { passive: false });
+      window.removeEventListener('touchmove', onLockedTouchMove, { passive: false });
+      const root = document.documentElement;
+      root.classList.remove('is-modal-open');
+      root.style.removeProperty('--scrollbar-comp');
+      root.style.removeProperty('--lock-scroll-y');
+      const prevBehavior = root.style.scrollBehavior;
+      root.style.scrollBehavior = 'auto';
+      window.scrollTo(0, lockedScrollY);
+      window.requestAnimationFrame(() => {
+        root.style.scrollBehavior = prevBehavior;
+      });
+    }
+  };
+
   /* ------------------------------------------------------------------------
      1. Scroll Reveal ([data-reveal])
      ------------------------------------------------------------------------ */
@@ -67,6 +121,7 @@
 
     if (header) {
       const onScroll = () => {
+        if (scrollLockCount > 0) return;
         header.classList.toggle('is-scrolled', window.scrollY > 24);
       };
       onScroll();
@@ -261,7 +316,7 @@
     };
 
     const onScroll = () => {
-      if (!isVisible || ticking) return;
+      if (scrollLockCount > 0 || !isVisible || ticking) return;
       ticking = true;
       window.requestAnimationFrame(update);
     };
@@ -298,10 +353,8 @@
     const frameWrap = modal.querySelector('[data-demo-wrap]');
     const frameEl = modal.querySelector('[data-demo-frame]');
     const openTabEl = modal.querySelector('[data-demo-tab]');
-    const reloadBtn = modal.querySelector('[data-demo-reload]');
     const closeBtn = modal.querySelector('[data-demo-close]');
     const viewportBtns = [...modal.querySelectorAll('[data-demo-viewport]')];
-    let currentSrc = '';
     let lastTrigger = null;
 
     const setViewport = (mode) => {
@@ -316,9 +369,10 @@
     };
 
     const closeModal = () => {
+      if (!modal.classList.contains('is-open')) return;
       modal.classList.remove('is-open');
       modal.setAttribute('aria-hidden', 'true');
-      document.body.style.overflow = '';
+      unlockPageScroll();
       frameEl.src = 'about:blank';
       if (lastTrigger && typeof lastTrigger.focus === 'function') {
         lastTrigger.focus();
@@ -327,8 +381,8 @@
 
     openDemoModalFn = ({ src, title, kicker, trigger }) => {
       if (!src) return;
+      const wasOpen = modal.classList.contains('is-open');
       lastTrigger = trigger || null;
-      currentSrc = src;
       kickerEl.textContent = kicker || 'UX Engineering Sandbox';
       titleEl.textContent = title || 'Interactive Preview';
       openTabEl.href = src;
@@ -336,23 +390,13 @@
       frameEl.src = src;
       modal.classList.add('is-open');
       modal.setAttribute('aria-hidden', 'false');
-      document.body.style.overflow = 'hidden';
+      if (!wasOpen) lockPageScroll();
       closeBtn.focus();
     };
 
     viewportBtns.forEach((btn) => {
       btn.addEventListener('click', () => setViewport(btn.dataset.demoViewport));
     });
-
-    if (reloadBtn) {
-      reloadBtn.addEventListener('click', () => {
-        if (!currentSrc) return;
-        frameEl.src = 'about:blank';
-        window.requestAnimationFrame(() => {
-          frameEl.src = currentSrc;
-        });
-      });
-    }
 
     closeBtn.addEventListener('click', closeModal);
     modal.addEventListener('click', (e) => {
@@ -407,7 +451,7 @@
     let isDeckVisible = true;
     let ticking = false;
     const onScroll = () => {
-      if (!isDeckVisible || ticking) return;
+      if (scrollLockCount > 0 || !isDeckVisible || ticking) return;
       ticking = true;
       window.requestAnimationFrame(() => {
         ticking = false;
@@ -484,9 +528,7 @@
     const titleEl = document.querySelector('[data-comp-title]');
     const catEl = document.querySelector('[data-comp-cat]');
     const descEl = document.querySelector('[data-comp-desc]');
-    const openTabEl = document.querySelector('[data-comp-tab]');
-    const reloadBtn = document.querySelector('[data-comp-reload]');
-    const expandBtn = document.querySelector('[data-comp-expand]');
+    const liveBtn = document.querySelector('[data-comp-live]');
     const loaderEl = document.querySelector('[data-comp-loader]');
     const filterBtns = [...document.querySelectorAll('[data-comp-filter]')];
 
@@ -683,7 +725,6 @@
       if (catEl) catEl.textContent = `${pad(pos)} / ${pad(visible.length)} · ${comp.cat}`;
       if (titleEl) titleEl.textContent = comp.name;
       if (descEl) descEl.textContent = comp.desc;
-      if (openTabEl) openTabEl.href = comp.src;
       const filterName = FILTER_LABELS[activeGroup] || 'All';
       if (mobileFilterLabelEl) mobileFilterLabelEl.textContent = `${filterName} (${visible.length})`;
       if (sheetTotalEl) sheetTotalEl.textContent = `(${visible.length})`;
@@ -712,19 +753,19 @@
       sheetEl.classList.remove('is-open');
       sheetEl.setAttribute('aria-hidden', 'true');
       sheetOpenBtns.forEach((b) => b.setAttribute('aria-expanded', 'false'));
-      document.body.style.overflow = '';
+      unlockPageScroll();
       if (restoreFocus && lastSheetTrigger && typeof lastSheetTrigger.focus === 'function') {
         lastSheetTrigger.focus();
       }
     };
 
     const openSheet = (trigger) => {
-      if (!sheetEl) return;
+      if (!sheetEl || sheetEl.classList.contains('is-open')) return;
       lastSheetTrigger = trigger || sheetOpenBtns[0] || null;
       sheetEl.classList.add('is-open');
       sheetEl.setAttribute('aria-hidden', 'false');
       sheetOpenBtns.forEach((b) => b.setAttribute('aria-expanded', 'true'));
-      document.body.style.overflow = 'hidden';
+      lockPageScroll();
       const activeSheetBtn = sheetBtns[activeIdx];
       if (activeSheetBtn) {
         window.requestAnimationFrame(() => {
@@ -801,23 +842,15 @@
       }
     });
 
-    if (reloadBtn) {
-      reloadBtn.addEventListener('click', () => {
-        const src = COMPONENTS[activeIdx]?.src;
-        if (!src) return;
-        loadFrameNow(src, true);
-      });
-    }
-
-    if (expandBtn) {
-      expandBtn.addEventListener('click', () => {
+    if (liveBtn) {
+      liveBtn.addEventListener('click', () => {
         const comp = COMPONENTS[activeIdx];
         if (!comp || !openDemoModalFn) return;
         openDemoModalFn({
           src: comp.src,
           title: comp.name,
           kicker: `Component ${pad(activeIdx + 1)}, ${comp.cat}`,
-          trigger: expandBtn,
+          trigger: liveBtn,
         });
       });
     }
